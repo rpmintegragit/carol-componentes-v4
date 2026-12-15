@@ -95,3 +95,6 @@ html{scrollbar-gutter:stable;scroll-padding-top:105px}body{background:#f7f9fc}.t
 @media (prefers-reduced-motion:reduce){.showcase-stage .showcase-img{animation:none!important;transition:opacity .2s;transform:none;}}
 .assembly-part img.alpha-img{mix-blend-mode:normal;}
 .assembly-part.alpha{mix-blend-mode:normal;}
+
+/* v2.10.3: texto e botão de fechar da barra de comparação legíveis sobre o fundo marinho */
+.compare-dock{color:#fff}.compare-dock>button:last-of-type{color:#fff}

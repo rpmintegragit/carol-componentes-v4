@@ -1,3 +1,7 @@
+# V2 — Barra de comparação legível — 15/12/2026 — v2.10.3
+
+- O texto "N peças selecionadas" e o botão de fechar da barra de comparação saíam em azul-escuro sobre o fundo marinho (ilegíveis). Agora em branco. Validação: cor medida no navegador (texto e botões rgb 255,255,255), build:pages e build (Worker) OK.
+
 # V2 — Administração funcionando no GitHub Pages e mensagens em português — 15/12/2026 — v2.10.2
 
 - **/admin entra no Pages**: o servidor antigo (Worker no chatgpt.site) recusa o endereço rpmintegragit.github.io por CORS, e o login mostrava "Failed to fetch". No build estático as rotas /api/* agora rodam no próprio navegador (lib/static-backend.ts, IndexedDB separado por endereço de publicação): login de demonstração (usuário admin, senha simples definida pelo Ramon para o site modelo), catálogo com revisão e cópias de segurança, fotos, contatos recebidos, e-mail formatado, Excel e botão Restaurar catálogo original. O site aberto no mesmo navegador mostra as alterações. Publicar o Pages com VITE_CAROL_API_ORIGIN volta a usar um servidor real.
