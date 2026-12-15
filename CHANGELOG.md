@@ -1,3 +1,11 @@
+# V2 — Administração funcionando no GitHub Pages e mensagens em português — 15/12/2026 — v2.10.2
+
+- **/admin entra no Pages**: o servidor antigo (Worker no chatgpt.site) recusa o endereço rpmintegragit.github.io por CORS, e o login mostrava "Failed to fetch". No build estático as rotas /api/* agora rodam no próprio navegador (lib/static-backend.ts, IndexedDB separado por endereço de publicação): login de demonstração (usuário admin, senha simples definida pelo Ramon para o site modelo), catálogo com revisão e cópias de segurança, fotos, contatos recebidos, e-mail formatado, Excel e botão Restaurar catálogo original. O site aberto no mesmo navegador mostra as alterações. Publicar o Pages com VITE_CAROL_API_ORIGIN volta a usar um servidor real.
+- **Voltar ao site** e o nome Carol Componentes do cabeçalho do admin levavam para a raiz rpmintegragit.github.io (404): o endereço era deduzido por uma expressão fixa que não reconhecia /carol-componentes-v2/. Agora vem do próprio caminho da página.
+- **Erros técnicos em inglês viram português** (lib/friendly-error.ts): falha de rede, tempo esgotado, resposta inesperada, armazenamento cheio, planilha inválida, imagem ilegível e bloqueio do navegador; balões nativos de validação (campo obrigatório, mínimo de caracteres etc.) também em português; falha ao carregar uma parte da página mostra aviso com botão Recarregar.
+- Caminhos de imagem da API reconhecem qualquer publicação /carol-componentes(-vN)/ e usam a base do build.
+- Validação: tsc 0 erros, build:pages e build (Worker) OK, Playwright com navegador em inglês: balão "Preencha este campo.", senha errada, login, 228 produtos, edição refletida no site, restauração, Voltar ao site e link do cabeçalho em /carol-componentes-v2/, 0 erros de console.
+
 # V2 — Correções do celular e resiliência do formulário — 13/11/2026 — v2.10.1
 
 - **Vitrine do hero centralizada no círculo em todas as larguras** (posições em px espelhando as órbitas por breakpoint, desvio 0px medido em 320/390/560/800/1120/1440) e peças ~15% maiores; `overflow-x:clip` no hero como proteção.

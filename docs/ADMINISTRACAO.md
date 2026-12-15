@@ -1,3 +1,5 @@
+> v2.10.2 (15/12/2026): no GitHub Pages sem `VITE_CAROL_API_ORIGIN`, a administração roda em **modo demonstração** (lib/static-backend.ts): usuário `admin` com a senha simples combinada com o Ramon para o site modelo, dados guardados só no IndexedDB do navegador de quem usa (um banco por endereço de publicação). Não é controle de acesso: o código do Pages é público. Para produção, publique com `VITE_CAROL_API_ORIGIN` apontando para o Worker real.
+
 > Política atual: usuário admin, sem troca obrigatória inicial por solicitação do proprietário. ADMIN_BOOTSTRAP secreto aplica reset de acesso uma vez por revision e invalida sessões anteriores. Senha nunca publicada. As instruções antigas abaixo descrevem o mecanismo legado ADMIN_INITIAL_HASH.
 
 # Administração e integrações — v2.3.0

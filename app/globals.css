@@ -129,3 +129,4 @@ img[data-doc]{object-fit:contain;background:#fff;padding:10px 14px;box-sizing:bo
 .families-group button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;padding:7px 6px;border:0;background:none;color:var(--ink);font-size:.92rem;text-align:left;cursor:pointer;border-radius:6px;}
 .families-group button:hover,.families-group button:focus-visible{background:#fff;color:var(--navy);}
 .families-group button span{color:var(--muted);font-size:.76rem;}
+.boot-failure{flex-direction:column;gap:10px;text-align:center;padding:24px}.boot-failure h1{font-family:Barlow,Arial,sans-serif;font-size:28px;margin:0}.boot-failure span{font-weight:400;color:#3c5670}.boot-failure button{margin-top:8px;min-height:44px;padding:10px 18px;border:0;border-radius:7px;background:#052b4d;color:#fff;font:inherit;cursor:pointer}

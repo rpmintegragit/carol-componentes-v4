@@ -67,6 +67,7 @@ import {
   maskPhone,
 } from "@/lib/validation";
 import { apiFetch } from "@/lib/api-client";
+import { friendlyError, installPortugueseValidation } from "@/lib/friendly-error";
 import { CompanyLookup } from "./company-lookup";
 import { buildSelection } from "@/lib/selection";
 type Quote = { key: string; id: number; variant: string; qty: number };
@@ -108,7 +109,7 @@ function Freight() {
     setBusy(true);
     try {
       const r = await fetch(`/api/frete?cep=${cep.replace(/\D/g, "")}`);
-      const d = (await r.json()) as {
+      const d = (await r.json().catch(() => ({ error: "Não foi possível simular o frete agora. Tente novamente em instantes." }))) as {
         error?: string;
         name: string;
         price: number;
@@ -117,11 +118,7 @@ function Freight() {
       if (!r.ok) throw Error(d.error);
       setResult(d);
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : "Não foi possível simular. Tente novamente.",
-      );
+      setError(friendlyError(e, "Não foi possível simular. Tente novamente."));
     } finally {
       setBusy(false);
     }
@@ -194,12 +191,15 @@ export default function Experience({
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b, "pt-BR"));
   useEffect(() => {
+    installPortugueseValidation();
     apiFetch("/api/catalog")
       .then((r) =>
-        r.ok ? (r.json() as Promise<{ products: Product[] }>) : null,
+        r.ok ? (r.json() as Promise<{ products: Product[]; source?: string }>) : null,
       )
       .then((d) => {
-        if (Array.isArray(d?.products) && d.products.length >= initialProducts.length) {
+        // No site de demonstração (Pages) o catálogo editado no /admin deste
+        // navegador vale mesmo com menos produtos que o catálogo original.
+        if (Array.isArray(d?.products) && d.products.length && (d.products.length >= initialProducts.length || d.source === "demo")) {
           setProducts(d.products);
           setQuotes((q) =>
             q.filter((i) =>
@@ -486,7 +486,7 @@ export default function Experience({
             website: "",
           }),
         });
-        const d = (await r.json()) as { error?: string };
+        const d = (await r.json().catch(() => ({}))) as { error?: string };
         if (!r.ok)
           serverMsg = d.error || "Não foi possível registrar. Tente novamente.";
       } catch {
@@ -499,11 +499,7 @@ export default function Experience({
       setSuccess({ id: requestId.current, simulated: true, whatsappUrl: waUrl });
       window.location.assign(waUrl);
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : "Não foi possível registrar. Tente novamente.",
-      );
+      setError(friendlyError(e, "Não foi possível registrar. Tente novamente."));
     } finally {
       setBusy(false);
     }
