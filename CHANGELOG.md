@@ -1,3 +1,9 @@
+# V4 — Faixa das linhas legível no iPhone — 29/12/2026 — v4.2.1
+
+- No iPhone a faixa das linhas aparecia cinza-clara com as letras quase invisíveis (aviso do Ramon pelo celular). Causa: o desfoque (backdrop-filter) do cabeçalho; no iOS ele corta o que fica fora da caixa do cabeçalho, e no celular a faixa fica logo abaixo dela. O mesmo corte afetaria o menu do celular e o painel das linhas no Safari.
+- Correção: cabeçalho com fundo azul sólido, sem desfoque e sem recorte; a lista das linhas também tem fundo próprio. A trava contra rolagem lateral saiu do hero e foi para o main.
+- Validação: WebKit (motor do Safari) com perfil de iPhone 13 e de computador, faixa azul, menu e painel abrindo; Chromium de 320 a 1920 px sem rolagem lateral nem erro de console.
+
 # V4 — Topo e hero azuis no visual da referência das gestoras — 29/12/2026 — v4.2.0
 
 Pedido das gestoras (imagem de referência, 29/12/2026): "fundo azul, letras brancas e destaques em laranja", o mais próximo possível da referência, com animação fluida e profissional.

@@ -14,8 +14,10 @@
 .topbar .preview-link:hover,.topbar .topbar-reach a:hover{color:#ffb238}
 
 /* ---------- cabeçalho ---------- */
-.v4-header{background:#002a4ef5;-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);border-bottom:0;color:#fff;overflow-x:clip;transition:box-shadow .35s,background-color .35s}
-.v4-header.is-scrolled{background:#00264af7;border-color:transparent;box-shadow:0 18px 36px -24px #000a18f2}
+/* Sem backdrop-filter e sem overflow: no iPhone (Safari e qualquer navegador do iOS) o desfoque
+   corta tudo o que fica fora da caixa do cabeçalho: a faixa das linhas no celular, o menu e o painel. */
+.v4-header{background:#002a4e;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;color:#fff;overflow:visible;transition:box-shadow .35s,background-color .35s}
+.v4-header.is-scrolled{background:#00264a;border-color:transparent;box-shadow:0 18px 36px -24px #000a18f2}
 .v4-header .header-inner{height:96px;gap:22px}
 .v4-header.is-scrolled .header-inner{height:78px}
 .v4-header .reading-progress{background:linear-gradient(90deg,#ef860b,#ffb238);z-index:2}
@@ -50,6 +52,9 @@
 
 /* ---------- faixa das linhas de produtos ---------- */
 .lines-bar{background:var(--top-deep);border-top:0;box-shadow:0 18px 34px -24px #000a18e6}
+/* fundo também na lista: no iOS a lista com rolagem lateral é desenhada numa camada própria */
+.lines-list{background:var(--top-deep)}
+main{overflow-x:clip}
 .lines-bar:before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,#60aaff00 0%,#60aaff4d 22%,#8cc4ff99 62%,#60aaff00 100%);pointer-events:none}
 .lines-list>li+li:before{background:#ffffff1f}
 .line-trigger{color:#e6eef7;font:600 13.8px/1.2 Montserrat,'Source Sans',sans-serif;letter-spacing:-.01em}
