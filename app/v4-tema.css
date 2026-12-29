@@ -1,0 +1,138 @@
+/* ==========================================================================
+   V4 · Tema azul (pedido das gestoras em 29/12/2026, com imagem de referência)
+   Topo azul-marinho com letras brancas e destaques em laranja, fonte
+   geométrica (Montserrat, a mesma linha do logotipo oficial) nos títulos.
+   Carregado depois de v4.css. O hero fica em app/hero.css.
+   ========================================================================== */
+@font-face{font-family:Montserrat;font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/montserrat-latin-var.woff2) format('woff2')}
+:root{--orange:#f39a16;--orange-hi:#ffb238;--orange-lo:#ef860b;--yellow:#f39a16;--top-navy:#002a4e;--top-deep:#001e3a}
+.boot-splash{min-height:100vh;background:var(--top-navy);color:#fff;font-family:Montserrat,'Source Sans',sans-serif}
+
+/* ---------- faixa fina do topo ---------- */
+.topbar{background:#001830;color:#b6c7d8;height:32px;font-size:12.5px;border-bottom:1px solid #ffffff0d}
+.topbar .preview-link{color:#c9d7e5}
+.topbar .preview-link:hover,.topbar .topbar-reach a:hover{color:#ffb238}
+
+/* ---------- cabeçalho ---------- */
+.v4-header{background:#002a4ef5;-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);border-bottom:0;color:#fff;overflow-x:clip;transition:box-shadow .35s,background-color .35s}
+.v4-header.is-scrolled{background:#00264af7;border-color:transparent;box-shadow:0 18px 36px -24px #000a18f2}
+.v4-header .header-inner{height:96px;gap:22px}
+.v4-header.is-scrolled .header-inner{height:78px}
+.v4-header .reading-progress{background:linear-gradient(90deg,#ef860b,#ffb238);z-index:2}
+/* logotipo branco com a barra laranja embaixo, como na referência */
+.v4-header .official-brand{position:relative;align-self:stretch;color:#fff}
+.v4-header .official-brand:after{content:'';position:absolute;left:-30px;right:-34px;bottom:0;height:4px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#ef860b,#ffb238);clip-path:polygon(5px 0,100% 0,100% 100%,0 100%)}
+.v4-header .official-brand strong{color:#fff;font-family:Montserrat,Barlow,sans-serif;font-weight:700;font-size:34px;letter-spacing:-.02em}
+.v4-header .official-brand strong>span{color:#ffffffeb;font-weight:500;font-size:15.5px;letter-spacing:0;margin-top:5px}
+.v4-header.is-scrolled .official-brand strong{font-size:29px}
+.v4-header.is-scrolled .official-brand strong>span{font-size:14px}
+.v4-header nav{gap:26px;align-self:center;align-items:center;height:42px;padding-left:28px;margin-left:2px;border-left:1px solid #ffffff2e}
+.v4-header nav>a{padding-block:10px;color:#ffffffe0;font:500 15px Montserrat,'Source Sans',sans-serif;letter-spacing:-.005em}
+.v4-header nav>a:hover,.v4-header nav>a[aria-current=location]{color:#fff}
+.v4-header nav>a:after{bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#ef860b,#ffb238)}
+.v4-header nav>a:hover:after{width:100%}
+.v4-header .header-reach{border-left-color:#ffffff29}
+.v4-header .header-reach a{color:#fff;font:600 13.5px Montserrat,'Source Sans',sans-serif}
+.v4-header .header-reach a svg{color:#ffb238}
+.v4-header .header-reach a:hover{color:#ffd28a}
+.v4-header .quote-toggle{position:relative;padding:8px 6px;color:#fff;font-family:Montserrat,sans-serif;font-weight:500}
+.v4-header .quote-toggle:hover{color:#ffd28a}
+@media(min-width:1600px){.v4-header .quote-toggle{gap:15px}}
+.v4-header .quote-toggle b{position:absolute;left:18px;top:-3px;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#ffb53b,#f2900f);color:#0f2038;font:700 11px/20px Montserrat,sans-serif;box-shadow:0 0 0 2px var(--top-navy)}
+.v4-header .header-actions{gap:16px}
+.v4-header .header-reach{padding-left:18px}
+.v4-header .header-contact{padding:7px 17px 7px 14px;background:#ffffff0a;color:#fff;border:1.5px solid #ffffffc2;border-radius:12px;box-shadow:none;font-family:Montserrat,sans-serif}
+.v4-header .header-contact:hover{background:#ffffff1c;border-color:#fff;color:#fff}
+.v4-header .header-contact-text small{opacity:.72;font-weight:600}
+.v4-header .header-contact-text strong{font-weight:700;font-size:15.5px}
+.v4-header .mobile-menu{color:#fff;background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff2b}
+.v4-header .mobile-menu:hover{background:#ffffff1f}
+
+/* ---------- faixa das linhas de produtos ---------- */
+.lines-bar{background:var(--top-deep);border-top:0;box-shadow:0 18px 34px -24px #000a18e6}
+.lines-bar:before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,#60aaff00 0%,#60aaff4d 22%,#8cc4ff99 62%,#60aaff00 100%);pointer-events:none}
+.lines-list>li+li:before{background:#ffffff1f}
+.line-trigger{color:#e6eef7;font:600 13.8px/1.2 Montserrat,'Source Sans',sans-serif;letter-spacing:-.01em}
+.line-trigger:after{background:linear-gradient(90deg,#ef860b,#ffb238)}
+.line-trigger:hover,.line-trigger.open,.line-trigger:focus-visible{background:#ffffff0f;color:#fff}
+.line-trigger:focus-visible{outline-color:#ffb238}
+.line-panel{border-top-color:var(--orange)}
+.line-panel-side h3,.line-empty h3,.lpp-head strong{font-family:Montserrat,Barlow,sans-serif;font-weight:700;letter-spacing:-.015em}
+.line-panel-side h3,.line-empty h3{font-size:24px}
+.lpp-head strong{font-size:18.5px}
+
+/* ---------- títulos das seções na mesma fonte do topo ----------
+   Montserrat é ~19% mais larga que a Barlow: o zoom mantém os tamanhos de cada
+   largura de tela já ajustados nas folhas antigas, só que proporcionalmente menores. */
+.section-head h2,.technical-heading h2,.story-heading h2,.presence-copy h2,.families-index h2,.contact-band h2,.contact-details-heading h2,.payments-heading h2,.social-heading h2{font-family:Montserrat,Barlow,sans-serif;font-weight:600;letter-spacing:-.03em;zoom:.86}
+.milestone-year,.presence-watermark{font-family:Montserrat,Barlow,sans-serif;font-weight:600;letter-spacing:-.04em;zoom:.88}
+
+/* ---------- destaques em laranja no resto do site ---------- */
+.button.yellow,.technical-actions .button.yellow{background:linear-gradient(180deg,#ffb53b,#f2900f);color:#0f2038;box-shadow:0 12px 24px -14px #f39012d9}
+.button.yellow:hover{background:linear-gradient(180deg,#ffbd4f,#f4971a)}
+.catalog-book>span{background:linear-gradient(180deg,#ffb53b,#f2900f);color:#0f2038}
+
+/* botão flutuante do WhatsApp: no começo da página inicial o topo já mostra o WhatsApp */
+.whatsapp{transition:opacity .4s,transform .45s cubic-bezier(.16,1,.3,1),visibility .4s,background-color .2s}
+@media(min-width:641px){.whatsapp.is-tucked{opacity:0;visibility:hidden;transform:translateY(18px) scale(.92);pointer-events:none}}
+
+/* ---------- rodapé azul ---------- */
+.footer{position:relative;background:#001d39;color:#c3d1e0;padding-top:64px}
+.footer:before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#ef860b,#ffb238 38%,#60aaff00 78%)}
+.footer .official-logo{width:176px;padding:0;background:none;border-radius:0}
+.footer .official-logo img{width:100%;height:auto}
+.footer-grid strong:not(.brand strong){color:#fff;font-family:Montserrat,Barlow,sans-serif;font-weight:700;font-size:15.5px}
+.footer-grid p{color:#a9bbcf}
+.footer-grid a,.footer-grid button,.footer-grid span{color:#d3deea}
+.footer-grid a:hover,.footer-grid button:hover{color:#ffb238}
+.footer-bottom{border-top-color:#ffffff1a;color:#8fa5bb}
+.footer-bottom a{color:#c3d1e0}
+.footer-bottom a:hover{color:#ffb238}
+
+/* ---------- larguras ---------- */
+@media(max-width:1360px){
+ .v4-header .header-inner{gap:18px}
+ .v4-header nav{gap:20px;padding-left:22px}
+ .v4-header nav>a{font-size:14.2px}
+ .v4-header .official-brand strong{font-size:31px}
+ .v4-header .official-brand strong>span{font-size:14.2px}
+ .v4-header .header-reach a{font-size:12.8px}
+ .v4-header .header-actions{gap:13px}
+ .line-trigger{font-size:13.2px}
+}
+@media(max-width:1300px) and (min-width:1181px){
+ .line-trigger{font-size:12.6px}
+}
+@media(max-width:1180px){
+ .line-trigger{font-size:13.6px}
+}
+@media(max-width:1023px){
+ .v4-header .header-inner,.v4-header.is-scrolled .header-inner{height:80px}
+ .v4-header .official-brand strong,.v4-header.is-scrolled .official-brand strong{font-size:28px}
+ .v4-header .official-brand strong>span,.v4-header.is-scrolled .official-brand strong>span{font-size:13.5px}
+ .v4-header .official-brand:after{left:-24px;right:-20px}
+ .v4-header nav#main-navigation{height:auto;align-items:stretch;align-self:auto;margin-left:0;padding-left:22px;border-left:0;background:#00213f;border-bottom:1px solid #ffffff14;box-shadow:0 30px 50px -26px #000a18}
+ .v4-header nav#main-navigation>a{color:#fff;border-bottom-color:#ffffff1a;font:600 16.5px Montserrat,sans-serif}
+ .v4-header nav#main-navigation>a:hover{color:#ffb238}
+ .v4-header .mobile-lines strong{color:#ffb238}
+ .v4-header .mobile-lines button{background:#ffffff0d;color:#fff;box-shadow:inset 0 0 0 1px #ffffff1f;font:600 15px/1.25 Montserrat,sans-serif}
+ .v4-header .mobile-lines button:hover{background:#ffffff1a}
+ .v4-header .mobile-lines button svg{color:#ffb238}
+ .v4-header .mobile-reach a{color:#fff}
+ .v4-header .mobile-reach a svg{color:#ffb238}
+}
+@media(max-width:800px){
+ .v4-header .header-inner,.v4-header.is-scrolled .header-inner{height:72px}
+ .line-trigger{font-size:14px}
+}
+@media(max-width:560px){
+ .v4-header .header-inner,.v4-header.is-scrolled .header-inner{height:68px}
+ .v4-header .official-brand strong,.v4-header.is-scrolled .official-brand strong{font-size:24px}
+ .v4-header .official-brand strong>span,.v4-header.is-scrolled .official-brand strong>span{font-size:11px}
+ .v4-header .official-brand:after{left:-18px;right:-14px;height:3px}
+ .footer{padding-top:48px}
+}
+@media(max-width:374px){
+ .v4-header .official-brand strong,.v4-header.is-scrolled .official-brand strong{font-size:21px}
+ .v4-header .official-brand strong>span,.v4-header.is-scrolled .official-brand strong>span{font-size:9.6px}
+}

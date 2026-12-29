@@ -92,7 +92,7 @@ export function defaultSettings(products: CatalogLike): SiteSettings {
     },
     texts: {
       topbar: 'De Joinville para todo o Brasil',
-      heroTitle: 'Conectando peças,\nsoluções\ne indústrias.',
+      heroTitle: 'Conectando\n*peças*,\nsoluções\ne indústrias.',
       heroText: 'Da manutenção ao próximo projeto, componentes que acompanham a evolução da indústria.',
       history: DEFAULT_HISTORY.map((m) => ({ ...m })),
     },
@@ -192,6 +192,16 @@ export const telHref = (phone: string) => { const d = digits(phone); return d ? 
 /** número internacional para wa.me / api.whatsapp.com */
 export const waNumber = (phone: string) => { const d = digits(phone); return d.length <= 11 ? '55' + d : d; };
 export const addressQuery = (c: SiteSettings['contact']) => encodeURIComponent([c.street, c.district, c.city, c.state].filter(Boolean).join(' '));
+/** Frase do hero: cada linha do texto vira uma linha; o trecho entre *asteriscos* fica em laranja. */
+export type TitlePart = { text: string; hl: boolean };
+export function titleLines(title: string): TitlePart[][] {
+  return String(title || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => line.split(/(\*[^*]+\*)/).filter(Boolean).map((part) => (/^\*[^*]+\*$/.test(part) ? { text: part.slice(1, -1), hl: true } : { text: part.replace(/\*/g, ''), hl: false })));
+}
+export const plainTitle = (title: string) => titleLines(title).map((line) => line.map((p) => p.text).join('')).join(' ');
 export const formatBytes = (n?: number) => !n ? '' : n >= 1048576 ? (n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 
 export type LineFamily = { name: string; productIds: number[] };

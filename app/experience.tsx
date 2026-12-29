@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { HeroV4 } from "./hero";
 import {
-  MovementHero,
   MotionStory,
   NationalPresence,
 } from "./movement";
@@ -72,14 +72,19 @@ import { buildSelection } from "@/lib/selection";
 type Quote = { key: string; id: number; variant: string; qty: number };
 const currency = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-function Brand() {
+function Brand({ light = false }: { light?: boolean }) {
   return (
     <a
       href="/"
       className="brand official-brand"
       aria-label="Carol Componentes Industriais, início"
     >
-      <img src="/images/brand/carol-symbol.png" alt="" width="52" height="60" />
+      <img
+        src={light ? "/images/brand/carol-symbol-light.png" : "/images/brand/carol-symbol.png"}
+        alt=""
+        width="52"
+        height="60"
+      />
       <span>
         <strong>
           Carol<span>Componentes Industriais</span>
@@ -230,7 +235,8 @@ export default function Experience({
   const [productSlug, setProductSlug] = useState(initialProduct || ""),
     [productOpen, setProductOpen] = useState(false),
     [activeSection, setActiveSection] = useState(""),
-    [scrolled, setScrolled] = useState(false);
+    [scrolled, setScrolled] = useState(false),
+    [pastHero, setPastHero] = useState(false);
   const detail = products.find((p) => p.slug === productSlug);
   const productPanel = useRef<HTMLDivElement>(null),
     productTrigger = useRef<HTMLElement | null>(null);
@@ -683,6 +689,7 @@ export default function Experience({
     const measure = () => {
       frame = 0;
       setScrolled(window.scrollY > 40);
+      setPastHero(window.scrollY > 420);
       const y = window.scrollY;
       if (Math.abs(y - lastY.current) > 6) {
         setLinesHidden(y > lastY.current && y > 260);
@@ -1071,7 +1078,7 @@ export default function Experience({
       <header className={`site-header v4-header ${scrolled ? "is-scrolled" : ""}`}>
         <div className="reading-progress" aria-hidden="true" />
         <div className="container header-inner">
-          <Brand />
+          <Brand light />
           <nav
             aria-label="Navegação principal"
             id="main-navigation"
@@ -1180,7 +1187,7 @@ export default function Experience({
       <div className="lines-spacer" aria-hidden="true" />
       {!initialProduct ? (
         <main>
-          <MovementHero
+          <HeroV4
             products={products}
             title={site.texts.heroTitle}
             text={site.texts.heroText}
@@ -1549,7 +1556,7 @@ export default function Experience({
               aria-label="Carol Componentes Industriais, início"
             >
               <img
-                src="/images/brand/carol-logo.png"
+                src="/images/brand/carol-logo-light.png"
                 alt="Carol Componentes Industriais"
                 width="220"
                 height="220"
@@ -1615,7 +1622,7 @@ export default function Experience({
         </div>
       </footer>
       <button
-        className="whatsapp"
+        className={`whatsapp${!initialProduct && !pastHero ? " is-tucked" : ""}`}
         onClick={() =>
           openContact(detail ? shortName(detail) : "WhatsApp do site")
         }

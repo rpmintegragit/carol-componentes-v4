@@ -23,3 +23,18 @@ Base: V4 4.0.0 (cópia da V2 v2.10.3). Tudo aplicado só na V4.
 ## Validação
 
 `npx tsc --noEmit`, `npm run build:pages`, `npm run build`, Playwright 320/390/768/1024/1440 no site e no admin, fluxo completo no admin (trocar PDF, incluir marca com logo e PDF, mexer em linha, mudar horário) refletindo no site, prints por pedido.
+
+
+## 4.2.0 · Topo e hero azuis (referência enviada pelas gestoras, 29/12/2026)
+
+Pedido: "fundo azul, letras brancas e destaques em laranja", o mais próximo possível da imagem de referência, com animação fluida e profissional.
+
+| Item da referência | Como ficou |
+|---|---|
+| Fundo azul-marinho com luzes, engrenagem e linhas de luz | `.hx-bg` em app/hero.css: gradientes, engrenagem SVG girando devagar, fibras de luz no alto à direita, linha laranja embaixo com brilho correndo |
+| Título branco com barra laranja e "peças" em laranja | `.hx-title` (Montserrat 700); o laranja vem do *asterisco* na frase do admin |
+| Busca escura com botão laranja, "Explorar componentes" laranja, "Catálogo técnico" | `.hx-search`, `.hx-cta`, `.hx-pdf` (o link segue o PDF enviado no admin) |
+| Peça no centro de um anel laranja e azul, Nivelar no alto e Amortecer embaixo | `.hx-orbit`: anel em conic-gradient com brilho, anel pontilhado, peças reais em posição polar (--hx-a, --hx-r, --hx-k) |
+| Cabeçalho azul com logo branco, barra laranja e WhatsApp contornado | app/v4-tema.css + carol-symbol-light.png |
+
+Medidas tiradas da referência (952 px) e levadas para 1440 px: título ~62 px com recuo de 0,62 em para a barra; anel laranja com raio --R (15vw, 150–236 px); Nivelar a 1,36 R e −34°, Amortecer a 1,12 R e 147°; legenda a 0,86 R abaixo do centro.

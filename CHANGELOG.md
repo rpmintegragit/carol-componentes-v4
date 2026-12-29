@@ -1,3 +1,18 @@
+# V4 — Topo e hero azuis no visual da referência das gestoras — 29/12/2026 — v4.2.0
+
+Pedido das gestoras (imagem de referência, 29/12/2026): "fundo azul, letras brancas e destaques em laranja", o mais próximo possível da referência, com animação fluida e profissional.
+
+- **Hero novo** (`app/hero.tsx` + `app/hero.css`, no lugar do antigo hero de movement.tsx): fundo azul-marinho com luzes, engrenagem e linhas de luz; título branco com a barra laranja e a palavra em laranja; busca, "Explorar componentes" (laranja), "Catálogo técnico" e "Atendimento próximo" como na referência. As três peças reais (Flexionar no centro, Nivelar no alto, Amortecer embaixo) ficam em volta de um anel laranja e azul.
+- **Movimento**: entrada coreografada (linhas do título subindo, anel, peças, legendas); a cada 6,5 s as peças trocam de lugar girando em volta do anel (a do alto entra no centro em espiral, a do centro sai para baixo e a de baixo sobe pelo arco laranja), com ângulos acumulados para girar sempre no mesmo sentido; flutuação leve, luz correndo pelo anel e pela linha laranja, engrenagem girando devagar, parallax com o mouse e com a rolagem. Só transform, opacity e variáveis CSS (@property). Para com o mouse em cima, com foco, com a aba oculta e com o hero fora da tela; com "reduzir movimento" fica tudo parado.
+- **Topo azul** (`app/v4-tema.css`): cabeçalho, faixa das linhas e menu do celular em azul-marinho com letras brancas; logotipo em branco e laranja (`public/images/brand/carol-symbol-light.png`, recolorido do símbolo oficial) com a barra laranja embaixo; WhatsApp em botão contornado; contador da seleção em laranja.
+- **Fonte**: Montserrat (`public/fonts/montserrat-latin-var.woff2`, variável 400–800, 38 KB, pré-carregada) no topo, no hero e nos títulos das seções, a mesma linha geométrica do logotipo oficial. Textos corridos seguem em Source Sans e os nomes de produto em Barlow.
+- **Destaques em laranja** no site inteiro (variável --yellow agora #f39a16) e **rodapé azul** com o logotipo claro (`public/images/brand/carol-logo-light.png`).
+- **Admin**: na aba Textos do site, a palavra entre asteriscos fica em laranja (padrão `Conectando\n*peças*,\nsoluções\ne indústrias.`); a prévia mostra o hero azul.
+- Botão flutuante do WhatsApp escondido no começo da página inicial em telas a partir de 641 px (o topo já mostra o WhatsApp); aparece depois de 420 px de rolagem.
+- Limpeza: 133 regras do hero antigo removidas de movement.css (página inteira idêntica pixel a pixel em 1440 e 390 px antes e depois).
+
+Validação: `npx tsc --noEmit`, `npm run build:pages` e `npm run build` sem erro; Playwright de 320 a 1920 px sem rolagem lateral nem erro de console; troca das peças e entrada conferidas quadro a quadro; movimento reduzido; fluxo do admin (PDF do catálogo, marca nova, linha, horário, frase com duas palavras em laranja) refletindo no site.
+
 # V4 — Linhas de produtos no topo e site mantido pelo admin — 29/12/2026 — v4.1.0
 
 Pedidos das gestoras da Carol (WhatsApp de 29/12/2026), todos aplicados só na V4:

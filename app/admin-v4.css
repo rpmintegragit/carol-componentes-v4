@@ -185,11 +185,14 @@
 .adm-hours-preview .opening-hours p{margin:0 0 8px;color:#3f566b;line-height:1.45}
 
 /* textos */
-.adm-hero-preview{background:#eaf0f6}
+.adm-hero-preview{background:radial-gradient(70% 90% at 0% 0%,#0b4a8b,#0b4a8b00 70%),linear-gradient(165deg,#013866,#002446 70%,#001c38);color:#fff}
 .adm-hero-topbar{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#031f38;color:#d8e4ee;font-size:12px}
-.adm-hero-preview h4{margin:14px 0 10px;font:500 44px/1 Barlow,sans-serif;letter-spacing:-.04em;color:#052b4d}
+.adm-hero-preview h4{margin:14px 0 10px;padding-left:.55em;border-left:5px solid #f39a16;font:700 40px/1 Montserrat,Barlow,sans-serif;letter-spacing:-.025em;color:#f7fafd}
+.adm-hero-preview h4 em{font-style:normal;color:#f59e1b}
+.adm-hero-preview .adm-preview-label{color:#b9c8d9}
+label>small.adm-help{display:block;margin:6px 0 0;font-size:13px;font-weight:400;line-height:1.45}
 .adm-hero-preview h4 span{display:block}
-.adm-hero-preview p{margin:0;color:#3f566b;line-height:1.55;max-width:420px}
+.adm-hero-preview p{margin:0;color:#bccadb;line-height:1.55;max-width:420px;font-family:Montserrat,sans-serif;font-size:15px}
 .adm-milestones{display:grid;gap:12px}
 .adm-milestone{padding:14px;border-radius:12px;border:1px solid #d6e0ea;background:#f8fbfd}
 .adm-milestone-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}

@@ -11,7 +11,7 @@ import { shortName, cardImage, normalize, type Product } from '@/lib/catalog';
 import { maskPhone } from '@/lib/validation';
 import {
   formatBytes, lineFamilies, telHref, waNumber, addressQuery,
-  type SiteSettings, type ProductLine, type BrandEntry, type HoursRow, type Milestone, type TechnicalChapter,
+  type SiteSettings, type ProductLine, type BrandEntry, type HoursRow, type Milestone, type TechnicalChapter, titleLines, plainTitle
 } from '@/lib/site-settings';
 import { WhatsAppIcon } from './whatsapp-icon';
 
@@ -514,15 +514,16 @@ export function TextsEditor(t: SiteTools) {
         <section className="adm-card">
           <h3 className="adm-card-title">Página inicial</h3>
           <label>Faixa escura do topo<input value={x.topbar} maxLength={90} onChange={(e) => set({ topbar: e.target.value })} /></label>
-          <label>Frase principal (cada linha do texto vira uma linha no site)
+          <label>Frase principal
             <textarea rows={4} maxLength={140} value={x.heroTitle} onChange={(e) => set({ heroTitle: e.target.value })} />
+            <small className="adm-help">Cada linha do texto vira uma linha no site. A palavra entre asteriscos fica em laranja, por exemplo: *peças*</small>
           </label>
           <label>Texto de apoio<textarea rows={3} maxLength={260} value={x.heroText} onChange={(e) => set({ heroText: e.target.value })} /></label>
         </section>
         <section className="adm-card adm-hero-preview" aria-label="Pré-visualização da página inicial">
           <span className="adm-preview-label">Como aparece no site</span>
           <small className="adm-hero-topbar"><MapPin size={12} /> {x.topbar}</small>
-          <h4>{x.heroTitle.split('\n').filter(Boolean).map((line, i) => <span key={i}>{line}</span>)}</h4>
+          <h4>{titleLines(x.heroTitle).map((line, i) => <span key={i}>{line.map((part, j) => part.hl ? <em key={j}>{part.text}</em> : <span key={j}>{part.text}</span>)}</span>)}</h4>
           <p>{x.heroText}</p>
         </section>
       </div>
@@ -565,7 +566,7 @@ export function Dashboard({ site, products, go, demo }: { site: SiteSettings; pr
     { tab: 'catalogo', icon: <FileText size={24} />, title: 'Catálogo PDF', text: 'Trocar o arquivo, a capa e as páginas dos quadros.', info: `${site.catalog.pdf.name || 'catálogo'}${site.catalog.pdf.size ? ' · ' + formatBytes(site.catalog.pdf.size) : ''}` },
     { tab: 'marcas', icon: <FileText size={24} />, title: 'Marcas e catálogos', text: 'Logos do carrossel e o PDF de cada marca.', info: `${site.brands.length} marcas · ${withPdf} com catálogo PDF`, warn: site.brands.length - withPdf ? `${site.brands.length - withPdf} sem PDF` : undefined },
     { tab: 'contato', icon: <Phone size={24} />, title: 'Contato e horários', text: 'Telefone, e-mails, WhatsApp, endereço e horário.', info: site.contact.hours.map((h) => `${h.days}: ${h.hours}`).join(' · ') },
-    { tab: 'textos', icon: <Type size={24} />, title: 'Textos do site', text: 'Frase do início, faixa do topo e linha do tempo.', info: site.texts.heroTitle.replace(/\n/g, ' ') },
+    { tab: 'textos', icon: <Type size={24} />, title: 'Textos do site', text: 'Frase do início, faixa do topo e linha do tempo.', info: plainTitle(site.texts.heroTitle) },
   ];
   return (
     <div className="adm-panel">
