@@ -47,6 +47,21 @@
       "preferredForTechnicalReconciliation": true,
       "reconciliationStatus": "completed",
       "note": "Mesmo rótulo de edição 2026, mas o texto das páginas 26 e 31 difere da cópia recebida (arquivo com data de criação 16/04/2026). Conferir visualmente cada referência e campo; não inferir que todo o catálogo mudou."
+    },
+    {
+      "supplier": "Kifix",
+      "title": "Catálogo Kifix 2026 (versão de distribuidor Carol Componentes)",
+      "edition": "2026",
+      "pages": 64,
+      "path": "public/downloads/suppliers/kifix/2026/catalogo-kifix-2026-distribuidor-carol.pdf",
+      "originalFilename": "CATALOGO_KIFIX_-_DISTRUIDOR_-_PARA_SITE.pdf",
+      "pdfTitle": "Catalogo_Kifix_Distribuidor_Carol_Logo_2027.pdf",
+      "sha256": "4BD819A12C12AE4DE4D092F75298D5D715184147F3BA773F5AFC043DAE3ED43B",
+      "bytes": 7193339,
+      "receivedAt": "2026-12-29",
+      "receivedFrom": "Carol Componentes (gestoras), enviado por Ramon para publicação no site",
+      "use": "Catálogo aberto ao clicar no logo Kifix em Marcas (V4). Não foi usado para alterar dados técnicos de produto.",
+      "reconciliationStatus": "not_applied"
     }
   ]
 }

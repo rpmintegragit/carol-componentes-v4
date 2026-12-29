@@ -41,12 +41,11 @@ import {
   LoaderCircle,
   Building2,
   Wrench,
+  Mail,
 } from "lucide-react";
 import {
   products as initialProducts,
   categories as initialCategories,
-  families,
-  pdf,
   shortName,
   code,
   normalize,
@@ -55,10 +54,10 @@ import {
 import { BrandPartners, ContactDetails } from "./showcase";
 import { Pic } from "./pic";
 import { FamiliesIndex } from "./families-index";
-import { familyGroups } from "@/lib/family-groups";
+import { LinesBar } from "./lines-bar";
 import { searchScores } from "@/lib/search";
-
-const megaGroups = familyGroups();
+import { useSiteSettings } from "@/lib/use-site";
+import { telHref, waNumber } from "@/lib/site-settings";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import {
   validCnpj,
@@ -66,7 +65,7 @@ import {
   maskCnpj,
   maskPhone,
 } from "@/lib/validation";
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, DEMO_MODE } from "@/lib/api-client";
 import { friendlyError, installPortugueseValidation } from "@/lib/friendly-error";
 import { CompanyLookup } from "./company-lookup";
 import { buildSelection } from "@/lib/selection";
@@ -187,9 +186,15 @@ export default function Experience({
   initialProduct?: string;
 }) {
   const [products, setProducts] = useState(initialProducts);
-  const suppliers = [...new Set(products.map((p) => p.supplier || p.brand))]
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const site = useSiteSettings();
+  const [catalogTick, setCatalogTick] = useState(0);
+  useEffect(() => {
+    // Modo demonstração: o admin aberto em outra aba avisa quando salva o catálogo.
+    if (!DEMO_MODE || typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("carol-demo:" + (import.meta.env.BASE_URL || "/"));
+    channel.onmessage = (e) => { if (e.data === "catalog") setCatalogTick((n) => n + 1); };
+    return () => channel.close();
+  }, []);
   useEffect(() => {
     installPortugueseValidation();
     apiFetch("/api/catalog")
@@ -221,7 +226,7 @@ export default function Experience({
         }
       })
       .catch(() => {});
-  }, []);
+  }, [catalogTick]);
   const [productSlug, setProductSlug] = useState(initialProduct || ""),
     [productOpen, setProductOpen] = useState(false),
     [activeSection, setActiveSection] = useState(""),
@@ -231,6 +236,8 @@ export default function Experience({
     productTrigger = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState(""),
     [cat, setCat] = useState("Todas"),
+    [line, setLine] = useState(""),
+    [linesHidden, setLinesHidden] = useState(false),
     [supplier, setSupplier] = useState("Todos"),
     [view, setView] = useState("grid"),
     [page, setPage] = useState(1),
@@ -253,23 +260,18 @@ export default function Experience({
     [docsOpen, setDocsOpen] = useState(false),
     [docPage, setDocPage] = useState(5),
     [hydrated, setHydrated] = useState(false);
+  const activeLine = site.lines.find((l) => l.id === line && l.visible) || null;
+  const lineIds = activeLine ? new Set(activeLine.productIds) : null;
+  const inScope = (p: Product) =>
+    (!lineIds || lineIds.has(p.id)) &&
+    (supplier === "Todos" || (p.supplier || p.brand) === supplier);
+  const scoped = products.filter(inScope);
   const categories = Array.from(
-    new Map(
-      (supplier === "Todos"
-        ? products
-        : products.filter((p) => (p.supplier || p.brand) === supplier)
-      )
-        .flatMap((p) => p.categories)
-        .map((c) => [c.name, c]),
-    ).values(),
+    new Map(scoped.flatMap((p) => p.categories).map((c) => [c.name, c])).values(),
   )
     .map((c) => ({
       ...c,
-      count: products.filter(
-        (p) =>
-          (supplier === "Todos" || (p.supplier || p.brand) === supplier) &&
-          p.categories.some((x) => x.name === c.name),
-      ).length,
+      count: scoped.filter((p) => p.categories.some((x) => x.name === c.name)).length,
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   const selection = buildSelection(products, quotes, saved);
@@ -369,7 +371,7 @@ export default function Experience({
     .filter(
       (p) =>
         (cat === "Todas" || p.categories.some((c) => c.name === cat)) &&
-        (supplier === "Todos" || (p.supplier || p.brand) === supplier) &&
+        inScope(p) &&
         (!onlySaved || saved.includes(p.id)) &&
         (!queryScores || queryScores.has(p.id)),
     )
@@ -381,6 +383,7 @@ export default function Experience({
             : 0) ||
           (!query &&
           cat === "Todas" &&
+          !line &&
           !onlySaved &&
           products.filter((p) => p.homepage).length === 12
             ? Number(!!b.homepage) - Number(!!a.homepage)
@@ -467,7 +470,7 @@ export default function Experience({
       ]
         .filter(Boolean)
         .join("\n");
-      const waUrl = `https://api.whatsapp.com/send?phone=5547996180088&text=${encodeURIComponent(waText)}`;
+      const waUrl = `https://api.whatsapp.com/send?phone=${waNumber(site.contact.whatsapp)}&text=${encodeURIComponent(waText)}`;
       // Tenta registrar a solicitacao; indisponibilidade de rede/servidor
       // nao bloqueia o cliente: o atendimento segue pelo WhatsApp.
       let serverMsg = "";
@@ -578,6 +581,22 @@ export default function Experience({
     );
   }
 
+  function chooseLine(id: string, family = "Todas") {
+    setMenu(false);
+    if (initialProduct) {
+      window.location.assign(
+        "/#linha=" + encodeURIComponent(id) + (family !== "Todas" ? "&familia=" + encodeURIComponent(family) : ""),
+      );
+      return;
+    }
+    setSupplier("Todos");
+    setQuery("");
+    setOnlySaved(false);
+    setLine(id);
+    setCat(family);
+    setPage(1);
+    goSection("catalogo");
+  }
   function goSection(id: string) {
     setMenu(false);
     if (initialProduct) {
@@ -647,17 +666,35 @@ export default function Experience({
     return () => window.removeEventListener("popstate", pop);
   }, [initialProduct]);
   useEffect(() => {
+    // Vindo da página de um produto: #linha=<id>&familia=<nome> abre o catálogo filtrado.
+    if (initialProduct || !location.hash.startsWith("#linha=")) return;
+    const params = new URLSearchParams(location.hash.slice(1));
+    const id = params.get("linha") || "";
+    history.replaceState(history.state, "", location.pathname + location.search);
+    setLine(id);
+    setCat(params.get("familia") || "Todas");
+    setPage(1);
+    const t = setTimeout(() => goSection("catalogo"), 120);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastY = useRef(0);
+  useEffect(() => {
     let frame = 0;
     const measure = () => {
       frame = 0;
       setScrolled(window.scrollY > 40);
+      const y = window.scrollY;
+      if (Math.abs(y - lastY.current) > 6) {
+        setLinesHidden(y > lastY.current && y > 260);
+        lastY.current = y;
+      }
       let current = "";
       for (const id of ["catalogo", "tecnico", "empresa", "localizacao"]) {
         const section = document.getElementById(id);
         if (
           section &&
           section.getBoundingClientRect().top <=
-            Math.max(140, window.innerHeight * 0.35)
+            Math.max(190, window.innerHeight * 0.35)
         )
           current = id;
       }
@@ -1011,15 +1048,27 @@ export default function Experience({
     <>
       <div className="topbar">
         <div className="container">
-          <span>
-            <MapPin size={13} /> De Joinville para todo o Brasil
+          <span className="topbar-place">
+            <MapPin size={13} /> {site.texts.topbar}
+          </span>
+          <span className="topbar-reach">
+            {site.contact.phone && (
+              <a href={telHref(site.contact.phone)}>
+                <Phone size={13} /> {site.contact.phone}
+              </a>
+            )}
+            {site.contact.salesEmail && (
+              <a href={`mailto:${site.contact.salesEmail}`}>
+                <Mail size={13} /> {site.contact.salesEmail}
+              </a>
+            )}
           </span>
           <a href="/admin" className="preview-link">
             Área da equipe
           </a>
         </div>
       </div>
-      <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+      <header className={`site-header v4-header ${scrolled ? "is-scrolled" : ""}`}>
         <div className="reading-progress" aria-hidden="true" />
         <div className="container header-inner">
           <Brand />
@@ -1028,80 +1077,62 @@ export default function Experience({
             id="main-navigation"
             className={menu ? "open" : ""}
           >
-            <a
-              href="/#catalogo"
-              aria-current={
-                activeSection === "catalogo" ? "location" : undefined
-              }
-              onClick={(e) => {
-                if (!initialProduct) e.preventDefault();
-                goSection("catalogo");
-              }}
-            >
-              Produtos
-            </a>
-            <div className="mega-panel" role="menu" aria-label="Famílias de produtos">
-              <div className="mega-inner">
-                {megaGroups.map((g) => (
-                  <div className="mega-column" key={g.group}>
-                    <strong>{g.group}</strong>
-                    {g.items.map((f) => (
-                      <button
-                        key={f.name}
-                        role="menuitem"
-                        onClick={(e) => {
-                          e.currentTarget.blur();
-                          setSupplier("Todos");
-                          setCat(f.name);
-                          setPage(1);
-                          goSection("catalogo");
-                        }}
-                      >
-                        {f.name} <span>{f.count}</span>
-                      </button>
-                    ))}
-                  </div>
+            {(
+              [
+                ["tecnico", "Catálogo técnico"],
+                ["empresa", "A Carol"],
+                ["localizacao", "Onde estamos"],
+              ] as const
+            ).map(([id, label]) => (
+              <a
+                key={id}
+                href={`/#${id}`}
+                aria-current={activeSection === id ? "location" : undefined}
+                onClick={(e) => {
+                  if (!initialProduct) e.preventDefault();
+                  goSection(id);
+                }}
+              >
+                {label}
+              </a>
+            ))}
+            <div className="mobile-lines" aria-label="Linhas de produtos">
+              <strong>Linhas de produtos</strong>
+              {site.lines
+                .filter((l) => l.visible)
+                .map((l) => (
+                  <button key={l.id} type="button" onClick={() => chooseLine(l.id)}>
+                    {l.name}
+                    <ChevronRight size={16} />
+                  </button>
                 ))}
-              </div>
             </div>
-            <a
-              href="/#tecnico"
-              aria-current={
-                activeSection === "tecnico" ? "location" : undefined
-              }
-              onClick={(e) => {
-                if (!initialProduct) e.preventDefault();
-                goSection("tecnico");
-              }}
-            >
-              Catálogo técnico
-            </a>
-            <a
-              href="/#empresa"
-              aria-current={
-                activeSection === "empresa" ? "location" : undefined
-              }
-              onClick={(e) => {
-                if (!initialProduct) e.preventDefault();
-                goSection("empresa");
-              }}
-            >
-              A Carol
-            </a>
-            <a
-              href="/#localizacao"
-              aria-current={
-                activeSection === "localizacao" ? "location" : undefined
-              }
-              onClick={(e) => {
-                if (!initialProduct) e.preventDefault();
-                goSection("localizacao");
-              }}
-            >
-              Onde estamos
-            </a>
+            <div className="mobile-reach">
+              {site.contact.phone && (
+                <a href={telHref(site.contact.phone)}>
+                  <Phone size={17} /> {site.contact.phone}
+                </a>
+              )}
+              {site.contact.salesEmail && (
+                <a href={`mailto:${site.contact.salesEmail}`}>
+                  <Mail size={17} /> {site.contact.salesEmail}
+                </a>
+              )}
+            </div>
           </nav>
           <div className="header-actions">
+            <div className="header-reach">
+              {site.contact.phone && (
+                <a href={telHref(site.contact.phone)}>
+                  <Phone size={16} /> <span>{site.contact.phone}</span>
+                </a>
+              )}
+              {site.contact.salesEmail && (
+                <a href={`mailto:${site.contact.salesEmail}`}>
+                  <Mail size={16} /> <span>{site.contact.salesEmail}</span>
+                </a>
+              )}
+            </div>
             <button
               className="quote-toggle"
               onClick={() => setQuoteOpen(true)}
@@ -1116,9 +1147,13 @@ export default function Experience({
             <button
               className="button primary header-contact"
               onClick={() => openContact()}
+              aria-label={`Falar pelo WhatsApp ${site.contact.whatsapp}`}
             >
-              <WhatsAppIcon width={19} height={19} />
-              WhatsApp
+              <WhatsAppIcon width={22} height={22} />
+              <span className="header-contact-text">
+                <small>WhatsApp</small>
+                <strong>{site.contact.whatsapp}</strong>
+              </span>
             </button>
             <button
               className="mobile-menu"
@@ -1131,11 +1166,25 @@ export default function Experience({
             </button>
           </div>
         </div>
+        <LinesBar
+          lines={site.lines}
+          products={products}
+          activeLine={line}
+          hidden={linesHidden && scrolled}
+          onLine={(id) => chooseLine(id)}
+          onFamily={(id, family) => chooseLine(id, family)}
+          onProduct={openProduct}
+          onContact={openContact}
+        />
       </header>
+      <div className="lines-spacer" aria-hidden="true" />
       {!initialProduct ? (
         <main>
           <MovementHero
             products={products}
+            title={site.texts.heroTitle}
+            text={site.texts.heroText}
+            catalogPdf={site.catalog.pdf.url}
             query={query}
             onQuery={(v) => {
               setQuery(v);
@@ -1158,6 +1207,21 @@ export default function Experience({
               </div>
               <div className="catalog-layout">
                 <aside className="filters">
+                  {activeLine && (
+                    <div className="line-filter">
+                      <span>Linha selecionada</span>
+                      <strong>{activeLine.name}</strong>
+                      <button
+                        onClick={() => {
+                          setLine("");
+                          setCat("Todas");
+                          setPage(1);
+                        }}
+                      >
+                        <X size={14} /> Ver todas as linhas
+                      </button>
+                    </div>
+                  )}
                   <div className="filter-title families-filter-title">
                     <Layers size={18} />
                     <strong>Famílias</strong>
@@ -1169,18 +1233,12 @@ export default function Experience({
                       setPage(1);
                     }}
                   >
-                    {supplier === "Todos"
-                      ? "Todas as famílias"
-                      : `Todas de ${supplier}`}{" "}
-                    <span>
-                      {
-                        products.filter(
-                          (p) =>
-                            supplier === "Todos" ||
-                            (p.supplier || p.brand) === supplier,
-                        ).length
-                      }
-                    </span>
+                    {activeLine
+                      ? "Toda a linha"
+                      : supplier === "Todos"
+                        ? "Todas as famílias"
+                        : `Todas de ${supplier}`}{" "}
+                    <span>{scoped.length}</span>
                   </button>
                   {categories.map((c) => (
                     <button
@@ -1294,7 +1352,9 @@ export default function Experience({
                   <div className="results-info">
                     <p>
                       <strong>{found.length}</strong> componentes{" "}
-                      {cat !== "Todas" && `em ${cat}`}{supplier !== "Todos" && ` · ${supplier}`}
+                      {cat !== "Todas" ? `em ${cat}` : activeLine ? `em ${activeLine.name}` : ""}
+                      {cat !== "Todas" && activeLine ? ` · ${activeLine.name}` : ""}
+                      {supplier !== "Todos" && ` · ${supplier}`}
                     </p>
                     <button
                       className={
@@ -1308,7 +1368,19 @@ export default function Experience({
                       <Bookmark size={15} /> Salvos ({saved.length})
                     </button>
                   </div>
-                  {found.length ? (
+                  {activeLine && !scoped.length ? (
+                    <div className="empty-state line-empty-state">
+                      <Package size={32} />
+                      <h3>{activeLine.name}</h3>
+                      <p>{activeLine.emptyMessage}</p>
+                      <button
+                        className="button primary"
+                        onClick={() => openContact(`Linha ${activeLine.name}`)}
+                      >
+                        <WhatsAppIcon width={19} height={19} /> Consultar pelo WhatsApp
+                      </button>
+                    </div>
+                  ) : found.length ? (
                     <div
                       className={`product-grid ${view === "list" ? "list-view" : ""}`}
                     >
@@ -1328,6 +1400,7 @@ export default function Experience({
                         onClick={() => {
                           setQuery("");
                           setCat("Todas");
+                          setLine("");
                           setSupplier("Todos");
                           setOnlySaved(false);
                           setPage(1);
@@ -1381,21 +1454,24 @@ export default function Experience({
                     Consulte desenhos, códigos e tabelas dimensionais. Navegue
                     por família ou leve o catálogo completo com você.
                   </p>
-                  <a className="button yellow" href={pdf} download>
-                    <Download size={19} /> Baixar catálogo completo
-                  </a>
-                  <small>
-                    PDF / 60 páginas / Conteúdo técnico da edição 2016
-                  </small>
+                  <div className="technical-actions">
+                    <a className="button yellow" href={site.catalog.pdf.url} download={site.catalog.pdf.name || "catalogo-carol-componentes.pdf"}>
+                      <Download size={19} /> Baixar catálogo completo
+                    </a>
+                    <a className="text-action technical-open" href={site.catalog.pdf.url} target="_blank" rel="noreferrer">
+                      <ExternalLink size={17} /> Abrir em outra aba
+                    </a>
+                  </div>
+                  {site.catalog.caption && <small>{site.catalog.caption}</small>}
                 </div>
                 <button
                   className="catalog-book"
-                  onClick={() => openFamily(5)}
+                  onClick={() => openFamily(1)}
                   aria-label="Abrir catálogo técnico"
                 >
                   <img
-                    src="/images/catalog-cover.webp"
-                    alt="Capa do catálogo Carol Componentes"
+                    src={site.catalog.cover}
+                    alt="Capa do catálogo técnico Carol Componentes"
                     loading="lazy"
                   />
                   <span>
@@ -1404,8 +1480,8 @@ export default function Experience({
                 </button>
               </div>
               <div className="family-grid">
-                {families.map((f, i) => (
-                  <button key={f.name} onClick={() => openFamily(f.page)}>
+                {site.catalog.chapters.map((f, i) => (
+                  <button key={f.name + i} onClick={() => openFamily(f.page)}>
                     <span className="family-number">
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -1424,20 +1500,27 @@ export default function Experience({
             </div>
           </section>
           <MotionStory
+            milestones={site.texts.history}
             onContact={() => openContact("Conhecer atendimento Carol")}
           />
           <NationalPresence
+            contact={site.contact}
             onContact={() => openContact("Entrega para todo o Brasil")}
           />
           <FamiliesIndex
-            onFamily={(name) => {
+            lines={site.lines}
+            products={products}
+            onFamily={(lineId, name) => chooseLine(lineId, name)}
+            onFreeFamily={(name) => {
               setSupplier("Todos");
+              setLine("");
               setCat(name);
               setPage(1);
               goSection("catalogo");
             }}
+            onContact={openContact}
           />
-          <BrandPartners onContact={openContact} />
+          <BrandPartners brands={site.brands} />
         </main>
       ) : (
         renderDetail()
@@ -1456,7 +1539,7 @@ export default function Experience({
           </button>
         </div>
       </section>
-      <ContactDetails onContact={openContact} />
+      <ContactDetails contact={site.contact} onContact={openContact} />
       <footer className="footer">
         <div className="container footer-grid">
           <div>
@@ -1484,21 +1567,24 @@ export default function Experience({
             <a href="/#catalogo">Produtos</a>
             <a href="/#tecnico">Catálogo técnico</a>
             <a href="/#empresa">A Carol</a>
-            <a href="/#conexoes">Nas redes</a>
+            <a href="/#localizacao">Onde estamos</a>
+            <a href="/#marcas">Marcas e catálogos</a>
           </div>
           <div>
-            <strong>Joinville</strong>
-            <a href="mailto:vendas@carolcomponentes.com.br">
-              vendas@carolcomponentes.com.br
-            </a>
+            <strong>{site.contact.city || "Joinville"}</strong>
+            {site.contact.salesEmail && (
+              <a href={`mailto:${site.contact.salesEmail}`}>
+                {site.contact.salesEmail}
+              </a>
+            )}
             <p>
-              Rua Carlos Willy Boehm, 537
+              {site.contact.street}
               <br />
-              Santo Antônio, Joinville – SC
+              {[site.contact.district, [site.contact.city, site.contact.state].filter(Boolean).join(" – ")].filter(Boolean).join(", ")}
             </p>
-            <a href="tel:+554734350101">(47) 3435-0101</a>
+            {site.contact.phone && <a href={telHref(site.contact.phone)}>{site.contact.phone}</a>}
             <button onClick={() => openContact("Contato rodapé")}>
-              WhatsApp: (47) 99618-0088
+              WhatsApp: {site.contact.whatsapp}
             </button>
           </div>
           <div>
@@ -2046,20 +2132,20 @@ export default function Experience({
         <DialogContent className="document-dialog">
           <DialogTitle>Catálogo técnico</DialogTitle>
           <DialogDescription>
-            Tabelas originais, com identidade Carol Componentes. Edição técnica
-            2016.
+            {site.catalog.note || "Catálogo técnico Carol Componentes."}
           </DialogDescription>
           <div className="pdf-controls">
-            <a href={`${pdf}#page=${docPage}`} target="_blank" rel="noreferrer">
+            <a href={`${site.catalog.pdf.url}#page=${docPage}`} target="_blank" rel="noreferrer">
               <ExternalLink size={16} /> Abrir em outra aba
             </a>
-            <a href={pdf} download>
+            <a href={site.catalog.pdf.url} download={site.catalog.pdf.name || "catalogo-carol-componentes.pdf"}>
               <Download size={16} /> Baixar PDF
             </a>
           </div>
           <iframe
+            key={site.catalog.pdf.url + docPage}
             title="Catálogo técnico Carol Componentes"
-            src={`${pdf}#page=${docPage}`}
+            src={`${site.catalog.pdf.url}#page=${docPage}`}
           />
         </DialogContent>
       </Dialog>

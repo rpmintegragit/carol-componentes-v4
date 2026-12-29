@@ -4,6 +4,8 @@ Leia primeiro README.md, docs/HANDOFF-IA.md, DEPLOY_MANUAL.md, CHANGELOG.md e do
 
 A história é a linha do tempo de QUATRO marcos em app/movement.tsx. Nunca restaurar os três passos comerciais Encontre/Converse/Coloque. **12/11/2026: os textos e datas (1984, 1994, 2007, 2026) são os OFICIAIS fornecidos pelo cliente — não reescrever sem ordem de Ramon.**
 
+**V4 (29/12/2026), pedidos das gestoras:** menu sem "Produtos"; faixa azul fixa com as 8 linhas de produtos (lib/site-settings.ts, app/lines-bar.tsx); topo maior com telefone e e-mail ao lado do WhatsApp; horário seg–qui 08h–12h · 13h–17h30 e sex 08h–12h · 13h–17h; marcas abrem o catálogo PDF da marca (nunca o site do fabricante); linhas, catálogo PDF, marcas, contato, horários e textos são mantidos pelas gestoras no /admin (abas). Leia docs/V4-PLANO.md e a seção V4 de docs/ADMINISTRACAO.md. Os itens abaixo de 12/11 continuam valendo onde a V4 não mudou.
+
 Decisões do cliente em 12/11/2026 (não reverter sem ordem): slogan do hero "Conectando peças, soluções e indústrias."; menu "Produtos" (não "Componentes") com mega menu de famílias no hover; filtro de fornecedor removido da barra lateral; carrossel de marcas movido para o fim da página (sem Quimatic); seção "Todas as famílias" no fim (app/families-index.tsx + lib/family-groups.ts); seções de redes sociais e de cartões/pagamentos REMOVIDAS do site; horário: seg–qui 08h–12h/13h–18h, sex 08h–12h/13h–17h; o texto pré-preenchido do WhatsApp NÃO leva dados do cliente (CNPJ/telefone/nome — ficam só no registro interno de leads).
 
 Preservar único WhatsApp 5547996180088. Não introduzir contatos de Curitiba. Contatos exibidos: vendas@carolcomponentes.com.br e lojavirtual@carolcomponentes.com.br; exibição não significa caixas provisionadas. Envio real requer RESEND_API_KEY e EMAIL_FROM no servidor; sem eles, registrar como pendente. Nunca afirmar entrega sem confirmação do provedor.
@@ -12,7 +14,7 @@ O site tem dois alvos de build: Worker/D1/Sites e GitHub Pages estático. Nenhum
 
 Preservar package-lock.json e dependências. Instalar npm run install:ci. Construir npm run build:pages para GitHub Pages ou npm run build para Worker. Não confundir pastas dist-pages e dist. Rodar TypeScript e testes relevantes antes de publicar. Documentar mudança, motivo, validação e limites. Não editar dados ausentes como se confirmados.
 
-GitHub Pages usa base /carol-componentes/. Domínio próprio usa CAROL_PAGES_BASE=/. Atualizar o transform de caminhos se criar novas famílias de assets. Revisar celular 320/390/768 px, redução de movimento, foco, comparativo vertical, fechamento de produto sem salto. Não remover animações solicitadas para esconder um defeito de layout.
+GitHub Pages desta V4 usa base /carol-componentes-v4/ (repo rpmintegragit/carol-componentes-v4). Domínio próprio usa CAROL_PAGES_BASE=/. Atualizar o transform de caminhos se criar novas famílias de assets. Revisar celular 320/390/768 px, redução de movimento, foco, comparativo vertical, fechamento de produto sem salto. Não remover animações solicitadas para esconder um defeito de layout.
 
 A assinatura autorizada do autor no rodapé usa WhatsApp 5541999751171, separado do atendimento comercial. Preservar galeria, endereço automático, seletor de categorias e metadados de tela inicial com nome curto Carol. Rodar scripts/verify-v24-browser.mjs no build Pages para detectar regressão de caminhos de imagens da API.
 

@@ -1,3 +1,17 @@
+# V4 — Linhas de produtos no topo e site mantido pelo admin — 29/12/2026 — v4.1.0
+
+Pedidos das gestoras da Carol (WhatsApp de 29/12/2026), todos aplicados só na V4:
+
+1. **Linhas de produtos fixas na horizontal** abaixo do cabeçalho (8 linhas: Rolamentos, Mancais e Buchas · Terminais de Rótulas e Rótulas · Anéis e Pinos Elásticos · Linha para Ferramentarias · Chavetas · Grampos de Fixação e Fechos · Amortecedores de Impacto · Termoplásticos e Termofixos). Ao passar o mouse abre um painel com as famílias da linha e, passando por cada família, as peças com foto; clique filtra o catálogo pela linha ou pela família. Celular e tablet: faixa com rolagem lateral, toque abre o painel, linhas também no menu; no celular a faixa some ao descer a página e volta ao subir. Divisão inicial: 228 produtos distribuídos (Terminais de Rótulas e Chavetas ainda sem peças cadastradas: mostram convite para consulta). A seção do fim da página passou a "Todas as linhas e famílias" na mesma organização. `lib/family-groups.ts` (agrupamento antigo) removido.
+2. **Catálogo PDF pelo admin**: arquivo, capa, legenda e páginas dos quadros técnicos editáveis. Capa 01/2027 enviada pelas gestoras já aplicada (`public/images/catalog/capa-catalogo-2027.webp`); o PDF continua o de 60 páginas até elas enviarem o novo.
+3. **Horário**: segunda a quinta 08h–12h · 13h–17h30; sexta 08h–12h · 13h–17h (site e dados estruturados para o Google).
+4. **Marcas**: o clique abre o catálogo PDF da marca, não mais o site do fabricante; marcas, logos e PDFs mantidos pelo admin, com cadastro de marcas novas; carrossel parado e centralizado quando todas cabem, em movimento quando passam da largura. Kifix configurada com o catálogo 2026 de distribuidor Carol (`public/downloads/suppliers/kifix/2026/`, registrado em `data/harvest/supplier-documents.json`).
+5. **Topo**: sem o item "Produtos"; logo e letras maiores; telefone e e-mail ao lado do botão WhatsApp, que mostra o número. Em telas menores telefone e e-mail vão para a faixa escura do topo e para o menu.
+
+Admin reorganizado em abas (ver docs/ADMINISTRACAO.md). Também: link morto "Nas redes" do rodapé trocado por "Onde estamos" e "Marcas e catálogos"; endereço, telefone, mapa, WhatsApp das cotações, frase do início e linha do tempo passam a vir das configurações.
+
+Validação: `npx tsc --noEmit`, `npm run build:pages` e `npm run build` sem erro; Playwright em 390, 768, 1024, 1200, 1280, 1366 e 1440 px sem rolagem lateral nem erro de console; fluxo completo no admin (trocar PDF do catálogo, cadastrar marca com logo e PDF, incluir peça numa linha, mudar horário, editar produto com linha) refletindo no site, inclusive na aba já aberta.
+
 # V4 — Projeto separado, cópia idêntica da V2 v2.10.3 — 29/12/2026 — v4.0.0
 
 - Criada a partir do commit e0a8927 da V2 (v2.10.3), com todo o histórico, conteúdo, catálogo (228 produtos / 2.362 referências) e funções iguais.

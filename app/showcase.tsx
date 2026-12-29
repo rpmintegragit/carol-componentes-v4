@@ -1,21 +1,40 @@
 'use client';
-import {useState} from 'react';
-import {Pause,Play,Download,Mail,Phone,Clock,MapPin,ExternalLink} from 'lucide-react';
-import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import {useEffect,useRef,useState} from 'react';
+import {Pause,Play,Mail,Phone,Clock,MapPin,FileText} from 'lucide-react';
 import {WhatsAppIcon} from './whatsapp-icon';
-import {pdf} from '@/lib/catalog';
-const brands=[
- {id:'hch',name:'HCH',line:'Rolamentos',families:['Rolamentos de esferas','Aplicações industriais','Seleção por medida'],catalog:''},
- {id:'vibra-stop',name:'Vibra-Stop',line:'Controle de impacto e vibração',families:['Amortecedores de vibração','Apoios para máquinas','Controle de impacto'],catalog:''},
- {id:'kifix',name:'Kifix',line:'Grampos e sistemas de fixação',families:['Grampos de fixação','Dispositivos de aperto','Acessórios para montagem'],catalog:'https://www.kifix.com.br/catalogo/1_pt_BAIXACatalogoKIFIXCOMPLETO23_0.pdf'},
- {id:'merkbak',name:'Merkbak',line:'Componentes para máquinas',families:['Volantes e manípulos','Maçanetas e alavancas','Pés niveladores e puxadores'],catalog:pdf}
-];
-export function BrandPartners({onContact}:{onContact:(s:string)=>void}){
- const[paused,setPaused]=useState(false),[selected,setSelected]=useState<typeof brands[number]|null>(null);
- return <><section className="brand-partners" aria-label="Marcas e seus catálogos"><div className="container"><div className="brands-heading"><p>Marcas que fazem parte das soluções.</p><span>Escolha uma marca para explorar seu catálogo.</span><button aria-label={paused?'Retomar movimento das marcas':'Pausar movimento das marcas'} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?<Play size={18}/>:<Pause size={18}/>}</button></div><div className="brand-window" data-paused={paused}><div className="brand-track">{[0,1].map(copy=><div className="brand-group" key={copy} aria-hidden={copy===1?true:undefined}>{brands.map(b=><button key={b.id} onClick={()=>setSelected(b)} tabIndex={copy===1?-1:0} aria-label={`Abrir catálogo ${b.name}`}><img src={`/images/brands/${b.id}.jpg`} alt={b.name} width={178} height={65}/></button>)}</div>)}</div></div></div></section><Dialog open={!!selected} onOpenChange={v=>{if(!v)setSelected(null)}}><DialogContent className="brand-catalog-dialog"><DialogTitle>Catálogo {selected?.name}</DialogTitle><DialogDescription>{selected?.line}</DialogDescription>{selected&&<><img className="brand-catalog-logo" src={`/images/brands/${selected.id}.jpg`} alt={selected.name}/><div className="brand-families">{selected.families.map(f=><button key={f} onClick={()=>{setSelected(null);onContact(`Catálogo ${selected.name} — ${f}`)}}><strong>{f}</strong><span>Consultar linha com a Carol</span></button>)}</div><p className="micro">Seleção ilustrativa de famílias. Confirme especificações e disponibilidade com a equipe.</p>{selected.catalog?<a className="button primary full" href={selected.catalog} target="_blank" rel="noreferrer"><ExternalLink size={18}/>Abrir catálogo da marca</a>:<button className="button primary full" onClick={()=>{setSelected(null);onContact(`Solicitar catálogo ${selected.name}`)}}><Download size={18}/>Solicitar catálogo completo</button>}</>}</DialogContent></Dialog></>;
+import {telHref,type BrandEntry,type SiteSettings} from '@/lib/site-settings';
+
+/**
+ * Marcas (V4): cada logo abre o catálogo PDF da marca cadastrado no admin.
+ * Marca sem PDF aparece sem link. O carrossel fica parado e centralizado
+ * quando todas as marcas cabem na largura; passa a rolar quando não cabem.
+ */
+export function BrandPartners({brands}:{brands:BrandEntry[]}){
+ const list=brands.filter(b=>b.visible&&b.logo);
+ const[paused,setPaused]=useState(false),[moving,setMoving]=useState(false);
+ const windowRef=useRef<HTMLDivElement>(null),groupRef=useRef<HTMLDivElement>(null);
+ const signature=list.map(b=>b.id+b.logo).join('|');
+ useEffect(()=>{
+  const measure=()=>{const w=windowRef.current,g=groupRef.current;if(!w||!g)return;setMoving(g.scrollWidth>w.clientWidth+2)};
+  measure();
+  const ro=new ResizeObserver(measure);if(windowRef.current)ro.observe(windowRef.current);if(groupRef.current)ro.observe(groupRef.current);
+  return()=>ro.disconnect();
+ },[signature]);
+ if(!list.length)return null;
+ const item=(b:BrandEntry,copy:number)=>b.pdf?.url?
+  <a key={b.id+copy} className="brand-item has-pdf" href={b.pdf.url} target="_blank" rel="noreferrer" tabIndex={copy?-1:0} aria-label={`Abrir o catálogo ${b.name} em PDF`}>
+   <img src={b.logo} alt={b.name} width={178} height={65} loading="lazy"/>
+   <span className="brand-cta"><FileText size={13}/> Ver catálogo</span>
+  </a>:
+  <span key={b.id+copy} className="brand-item" role="img" aria-label={b.name}>
+   <img src={b.logo} alt="" width={178} height={65} loading="lazy"/>
+  </span>;
+ const group=(copy:number)=><div className="brand-group" key={copy} ref={copy===0?groupRef:undefined} aria-hidden={copy===1?true:undefined}>{list.map(b=>item(b,copy))}</div>;
+ return <section id="marcas" className="brand-partners" aria-label="Marcas e seus catálogos"><div className="container"><div className="brands-heading"><p>Marcas que fazem parte das soluções.</p><span>{list.some(b=>b.pdf?.url)?'Clique na marca para abrir o catálogo em PDF.':'Marcas parceiras da Carol Componentes.'}</span>{moving&&<button aria-label={paused?'Retomar movimento das marcas':'Pausar movimento das marcas'} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?<Play size={18}/>:<Pause size={18}/>}</button>}</div><div className={`brand-window${moving?' is-moving':' is-static'}`} data-paused={paused} ref={windowRef}><div className="brand-track" style={{'--brand-duration':`${Math.max(18,list.length*7)}s`} as React.CSSProperties}>{group(0)}{moving&&group(1)}</div></div></div></section>;
 }
-export function ContactDetails({onContact}:{onContact:(s:string)=>void}){
- return <section id="contatos" className="contact-details section"><div className="container"><div className="contact-details-heading"><h2>Próximos na conversa.<br/>Presentes na sua operação.</h2><p>No balcão ou à distância, fale com a mesma equipe.</p></div><div className="contact-details-grid"><article><div className="contact-label"><MapPin size={22}/><span>Loja física · Joinville / SC</span></div><h3>Seu ponto de encontro.</h3><a href="mailto:vendas@carolcomponentes.com.br"><Mail size={18}/>vendas@carolcomponentes.com.br</a><a href="tel:+554734350101"><Phone size={18}/>(47) 3435-0101</a><button onClick={()=>onContact('Atendimento loja física')}><WhatsAppIcon width={19} height={19}/>(47) 99618-0088 · WhatsApp</button><address>Rua Carlos Willy Boehm, 537 — Santo Antônio<br/>Joinville — SC · CEP 89218-301</address><div className="opening-hours"><Clock size={19}/><div><strong>Horário de funcionamento</strong><p>Segunda a quinta<br/>08h–12h · 13h–18h</p><p>Sexta-feira<br/>08h–12h · 13h–17h</p></div></div></article><article><div className="contact-label"><Mail size={22}/><span>Atendimento virtual · Todo o Brasil</span></div><h3>A Carol, onde você estiver.</h3><p>Envie um código, uma medida ou sua lista de componentes. Nossa equipe de Joinville acompanha sua cotação e combina a entrega.</p><a href="mailto:lojavirtual@carolcomponentes.com.br"><Mail size={18}/>lojavirtual@carolcomponentes.com.br</a><button onClick={()=>onContact('Atendimento virtual')}><WhatsAppIcon width={19} height={19}/>(47) 99618-0088 · WhatsApp</button><button className="button primary" onClick={()=>onContact('Atendimento virtual — cotação')}>Conversar sobre meu projeto</button></article></div></div></section>;
+export function ContactDetails({contact,onContact}:{contact:SiteSettings['contact'];onContact:(s:string)=>void}){
+ const hours=<div className="opening-hours"><Clock size={19}/><div><strong>Horário de funcionamento</strong>{contact.hours.map((h,i)=><p key={i}>{h.days}<br/>{h.hours}</p>)}</div></div>;
+ return <section id="contatos" className="contact-details section"><div className="container"><div className="contact-details-heading"><h2>Próximos na conversa.<br/>Presentes na sua operação.</h2><p>No balcão ou à distância, fale com a mesma equipe.</p></div><div className="contact-details-grid"><article><div className="contact-label"><MapPin size={22}/><span>Loja física · {[contact.city,contact.state].filter(Boolean).join(' / ')}</span></div><h3>Seu ponto de encontro.</h3>{contact.salesEmail&&<a href={`mailto:${contact.salesEmail}`}><Mail size={18}/>{contact.salesEmail}</a>}{contact.phone&&<a href={telHref(contact.phone)}><Phone size={18}/>{contact.phone}</a>}<button onClick={()=>onContact('Atendimento loja física')}><WhatsAppIcon width={19} height={19}/>{contact.whatsapp} · WhatsApp</button><address>{[contact.street,contact.district].filter(Boolean).join(' — ')}<br/>{[contact.city,contact.state].filter(Boolean).join(' — ')}{contact.zip?` · CEP ${contact.zip}`:''}</address>{contact.hours.length>0&&hours}</article><article><div className="contact-label"><Mail size={22}/><span>Atendimento virtual · Todo o Brasil</span></div><h3>A Carol, onde você estiver.</h3><p>Envie um código, uma medida ou sua lista de componentes. Nossa equipe de {contact.city||'Joinville'} acompanha sua cotação e combina a entrega.</p>{contact.virtualEmail&&<a href={`mailto:${contact.virtualEmail}`}><Mail size={18}/>{contact.virtualEmail}</a>}<button onClick={()=>onContact('Atendimento virtual')}><WhatsAppIcon width={19} height={19}/>{contact.whatsapp} · WhatsApp</button><button className="button primary" onClick={()=>onContact('Atendimento virtual — cotação')}>Conversar sobre meu projeto</button></article></div></div></section>;
 }
 const payments=[['visa','Visa'],['mastercard','Mastercard'],['hipercard','Hipercard'],['amex','American Express'],['diners','Diners Club'],['aura','Aura'],['elo','Elo'],['discover','Discover'],['jcb','JCB'],['boleto','Boleto'],['bb','Banco do Brasil'],['bradesco','Bradesco'],['itau','Itaú']];
 export function PaymentMethods(){return <section className="payment-methods" aria-labelledby="payments-title"><div className="container"><div className="payments-heading"><h2 id="payments-title">Seu projeto avança.<br/>O pagamento acompanha.</h2><p>Consulte com a equipe as modalidades disponíveis e as condições da sua cotação.</p></div><ul className="payment-logos">{payments.map(([id,name],i)=><li key={id} style={{'--payment-index':i} as React.CSSProperties}><img src={`/images/payments/${id}.svg`} alt={name} width={76} height={48} loading="lazy"/><span>{name}</span></li>)}</ul></div></section>}

@@ -6,6 +6,7 @@
 // serve para apresentar a área administrativa, não protege dados.
 import type {Product} from './catalog';
 import {contactHtml,lookupCompany,type Contact} from './company';
+import {defaultSettings,sanitizeSettings,type SiteSettings} from './site-settings';
 
 const NAMESPACE='carol-demo:'+(import.meta.env.BASE_URL||'/');
 const DEMO_USER='admin';
@@ -17,6 +18,33 @@ type Stored={products:Product[];revision:number};
 type Session={token:string;expires:number};
 type Backup={id:string;payload:string;created:number};
 type StoredContact={id:string;payload:string;status:string;created:number};
+type StoredSite={settings:SiteSettings;revision:number};
+type StoredFile={blob:Blob;name:string;type:string;size:number;created:number};
+const MAX_FILE_BYTES={pdf:40_000_000,image:6_000_000};
+
+// Avisa as outras abas deste navegador (site aberto ao lado do admin) que algo mudou.
+function announce(what:'site'|'catalog'){try{const c=new BroadcastChannel('carol-demo:'+(import.meta.env.BASE_URL||'/'));c.postMessage(what);c.close()}catch{/* navegador sem BroadcastChannel */}}
+// Arquivos enviados no modo demonstração ficam no IndexedDB e viram endereços blob: nesta página.
+const objectUrls=new Map<string,string>();
+async function fileUrl(ref:string){
+ if(!ref.startsWith('demo-file:'))return ref;
+ const cached=objectUrls.get(ref);if(cached)return cached;
+ const stored=await get<StoredFile>('file:'+ref.slice(10));if(!stored)return '';
+ const url=URL.createObjectURL(stored.blob);objectUrls.set(ref,url);return url;
+}
+function refsIn(value:unknown,out=new Set<string>()):Set<string>{
+ if(typeof value==='string'){if(value.startsWith('demo-file:'))out.add(value)}
+ else if(Array.isArray(value))value.forEach(v=>refsIn(v,out));
+ else if(value&&typeof value==='object')Object.values(value).forEach(v=>refsIn(v,out));
+ return out;
+}
+async function resolveRefs<T>(value:T):Promise<T>{
+ const map=new Map<string,string>();for(const ref of refsIn(value))map.set(ref,await fileUrl(ref));
+ const walk=(v:unknown):unknown=>typeof v==='string'?(map.get(v)??v):Array.isArray(v)?v.map(walk):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x)])):v;
+ return walk(value) as T;
+}
+async function previews(value:unknown){const out:Record<string,string>={};for(const ref of refsIn(value))out[ref]=await fileUrl(ref);return out}
+async function bundledSettings(){const {products}=await import('./catalog');return defaultSettings(products)}
 
 let opening:Promise<IDBDatabase>|null=null;
 function db(){
@@ -87,16 +115,63 @@ async function manage(route:string,search:URLSearchParams,init:RequestInit){
    await put('backups',[{id:crypto.randomUUID(),payload:JSON.stringify(current),created:Date.now()},...backups].slice(0,MAX_BACKUPS));
    const next={products:products!,revision:current.revision+1};
    await put('catalog',next);
+   announce('catalog');
    return json(next);
   }
-  case 'reset':{if(method!=='POST')break;await remove('catalog');return json({products:await bundled(),revision:1})}
+  case 'reset':{if(method!=='POST')break;await remove('catalog');announce('catalog');return json({products:await bundled(),revision:1})}
+  case 'site':{
+   const stored=await get<StoredSite>('site');
+   if(method==='GET')return json(stored?{...stored,files:await previews(stored.settings)}:{settings:null,revision:0,files:{}});
+   if(method!=='PUT')break;
+   const {settings,revision}=body() as {settings?:unknown;revision?:number};
+   if((stored?.revision||0)!==(revision||0))return fail('As configurações foram alteradas em outra aba. Recarregue a página e refaça a alteração.',409);
+   let clean:SiteSettings;
+   try{clean=sanitizeSettings(settings,await bundledSettings())}catch(e){return fail(e instanceof Error?e.message:'Confira os dados e tente novamente.')}
+   const backups=(await get<Backup[]>('site-backups'))||[];
+   if(stored)await put('site-backups',[{id:crypto.randomUUID(),payload:JSON.stringify(stored),created:Date.now()},...backups].slice(0,MAX_BACKUPS));
+   const next={settings:clean,revision:(stored?.revision||0)+1};
+   await put('site',next);
+   // Apaga do navegador os arquivos que nenhuma configuração usa mais (inclusive cópias de segurança).
+   const keep=refsIn(next.settings);for(const b of (await get<Backup[]>('site-backups'))||[])refsIn(JSON.parse(b.payload),keep);
+   for(const ref of (await get<string[]>('file-index'))||[])if(!keep.has(ref)){await remove('file:'+ref.slice(10));const u=objectUrls.get(ref);if(u){URL.revokeObjectURL(u);objectUrls.delete(ref)}}
+   await put('file-index',[...keep]);
+   announce('site');
+   return json({...next,files:await previews(next.settings)});
+  }
+  case 'reset-site':{
+   if(method!=='POST')break;
+   for(const ref of (await get<string[]>('file-index'))||[])await remove('file:'+ref.slice(10));
+   await remove('site');await remove('site-backups');await remove('file-index');announce('site');
+   return json({settings:null,revision:0,files:{}});
+  }
+  case 'file':{
+   if(method!=='POST')break;
+   const blob=init.body instanceof Blob?init.body:null;
+   if(!blob)return fail('Escolha um arquivo para enviar.');
+   const headers=new Headers(init.headers);
+   const type=blob.type||headers.get('Content-Type')||'';
+   const kind=type==='application/pdf'?'pdf':/^image\/(png|jpeg|webp)$/.test(type)?'image':'';
+   if(!kind)return fail('Envie um PDF ou uma imagem JPG, PNG ou WebP.');
+   const head=new Uint8Array(await blob.slice(0,12).arrayBuffer());
+   const isPdf=String.fromCharCode(...head.slice(0,5))==='%PDF-';
+   const isImage=(head[0]===137&&head[1]===80)||(head[0]===255&&head[1]===216)||(String.fromCharCode(...head.slice(0,4))==='RIFF'&&String.fromCharCode(...head.slice(8,12))==='WEBP');
+   if(kind==='pdf'&&!isPdf)return fail('Este arquivo não é um PDF válido. Exporte o catálogo novamente em PDF e tente de novo.');
+   if(kind==='image'&&!isImage)return fail('Este arquivo não é uma imagem válida.');
+   if(blob.size>MAX_FILE_BYTES[kind])return fail(kind==='pdf'?'O PDF passa de 40 MB. Reduza o arquivo (exportar em qualidade para web) e tente de novo.':'A imagem passa de 6 MB. Use uma imagem menor.');
+   const id=crypto.randomUUID();
+   const name=decodeURIComponent(headers.get('X-File-Name')||'')||(kind==='pdf'?'catalogo.pdf':'imagem');
+   await put('file:'+id,{blob,name,type,size:blob.size,created:Date.now()} satisfies StoredFile);
+   const index=new Set((await get<string[]>('file-index'))||[]);index.add('demo-file:'+id);await put('file-index',[...index]);
+   const ref='demo-file:'+id;
+   return json({url:ref,preview:await fileUrl(ref),name,size:blob.size});
+  }
   case 'image':{
    if(method!=='POST')break;
    const {image}=body() as {image?:string};
    if(typeof image!=='string'||!/^data:image\/(webp|png|jpeg);base64,/.test(image))return fail('Use uma foto JPG, PNG ou WebP.');
    return json({url:image});
   }
-  case 'backups':return json({backups:(await get<Backup[]>('backups'))||[]});
+  case 'backups':return json({backups:(await get<Backup[]>('backups'))||[],siteBackups:(await get<Backup[]>('site-backups'))||[]});
   case 'contacts':return json({contacts:(await get<StoredContact[]>('contacts'))||[]});
   case 'mail':{
    const item=((await get<StoredContact[]>('contacts'))||[]).find(c=>c.id===search.get('id'));
@@ -112,6 +187,10 @@ export async function staticFetch(path:string,init:RequestInit={}):Promise<Respo
   const url=new URL(path,location.origin);
   const route=url.pathname.replace(/^\/api\//,'');
   if(route.startsWith('manage/'))return await manage(route.slice(7),url.searchParams,init);
+  if(route==='site'){
+   const stored=await get<StoredSite>('site');
+   return stored?json({settings:await resolveRefs(stored.settings),revision:stored.revision,source:'demo'}):fail('Sem configurações salvas neste navegador.',404);
+  }
   if(route==='catalog'){
    const stored=await get<Stored>('catalog');
    return stored?json({...stored,source:'demo'}):fail('Sem alterações locais no catálogo.',404);

@@ -1,0 +1,208 @@
+// Configurações do site que as gestoras mantêm pelo /admin (V4).
+// Linhas do menu, catálogo PDF, marcas e catálogos, contato, horários e textos.
+// O site começa com estes padrões e troca pelo que estiver salvo no servidor
+// (ou, no GitHub Pages, no navegador: lib/static-backend.ts).
+
+export type SiteFile = { url: string; name?: string; size?: number; updatedAt?: number };
+export type ProductLine = { id: string; name: string; visible: boolean; productIds: number[]; emptyMessage: string };
+export type TechnicalChapter = { name: string; text: string; page: number };
+export type BrandEntry = { id: string; name: string; logo: string; pdf: SiteFile | null; visible: boolean };
+export type HoursRow = { days: string; hours: string };
+export type Milestone = { year: string; title: string; text: string };
+export type SiteSettings = {
+  version: 1;
+  lines: ProductLine[];
+  catalog: { pdf: SiteFile; cover: string; caption: string; note: string; chapters: TechnicalChapter[] };
+  brands: BrandEntry[];
+  contact: {
+    salesEmail: string; virtualEmail: string; phone: string; whatsapp: string;
+    street: string; district: string; city: string; state: string; zip: string;
+    hours: HoursRow[];
+  };
+  texts: { topbar: string; heroTitle: string; heroText: string; history: Milestone[] };
+};
+
+type CatalogLike = { id: number; categories: { name: string }[] }[];
+
+const EMPTY_LINE_MESSAGE = 'Linha disponível sob consulta. Fale com a nossa equipe para conhecer as opções e medidas.';
+
+// Divisão inicial das linhas (feita pela RPM Integra em 29/12/2026, ajustável no admin).
+const LINE_RULES: { id: string; name: string; families: string[]; ids: number[] }[] = [
+  { id: 'rolamentos-mancais-buchas', name: 'Rolamentos, Mancais e Buchas', families: ['Rolamentos de esferas', 'Mancais industriais', 'Buchas para rolamento'], ids: [200075] },
+  { id: 'terminais-rotulas', name: 'Terminais de Rótulas e Rótulas', families: [], ids: [] },
+  { id: 'aneis-pinos-elasticos', name: 'Anéis e Pinos Elásticos', families: ['Anéis de retenção'], ids: [200081, 200080] },
+  { id: 'linha-ferramentarias', name: 'Linha para Ferramentarias', families: [], ids: [200082, 200083, 200084, 200079, 200085] },
+  { id: 'chavetas', name: 'Chavetas', families: [], ids: [] },
+  { id: 'grampos-fixacao-fechos', name: 'Grampos de Fixação e Fechos', families: ['Grampos verticais', 'Grampos horizontais', 'Grampos pneumáticos', 'Grampos tensores', 'Grampos torpedo', 'Grampos C e sargentos', 'Alicates de fixação', 'Morsas de aperto rápido', 'Posicionadores e indexadores', 'Ponteiras e mordentes', 'Mesas de solda e fusos', 'Manípulos, puxadores e fechos', 'Chaves de Fecho'], ids: [] },
+  { id: 'amortecedores-impacto', name: 'Amortecedores de Impacto', families: ['Amortecedores de borracha', 'Amortecedores de mola', 'Bases antivibratórias', 'Batentes industriais', 'Coxins amortecedores', 'Calços, ventosas e arruelas', 'Pendurais e amortecedores HVAC'], ids: [] },
+  { id: 'termoplasticos-termofixos', name: 'Termoplásticos e Termofixos', families: ['Volantes', 'Manípulos', 'Alavancas', 'Maçanetas', 'Knobs', 'Manivelas', 'Puxadores', 'Cabos', 'Botões', 'Chaves de Fecho', 'Dobradiças', 'Engrenagens', 'Esferas de Baquelite', 'Pés Niveladores', 'Visores de Óleo'], ids: [] },
+];
+
+export const DEFAULT_HISTORY: Milestone[] = [
+  { year: '1984', title: 'O início de uma história', text: 'Em 1984, nascia em Joinville, um dos maiores polos industriais de Santa Catarina, a Carol Rolamentos. Com foco no fornecimento de rolamentos para a indústria, iniciou sua trajetória no mercado local, expandindo gradualmente sua atuação regional e estadual. O primeiro capítulo de uma história marcada pela evolução e pelo compromisso com a indústria.' },
+  { year: '1994', title: 'Fortalecimento e expansão', text: 'Sob nova direção, a Carol Rolamentos iniciou uma fase de crescimento e consolidação no mercado industrial. Ampliou seu portfólio com linhas de fixação e componentes para máquinas, estabeleceu parcerias com marcas tradicionais e fortaleceu sua presença em feiras industriais. Sua atuação ultrapassou gradualmente as fronteiras de Santa Catarina, conquistando novos mercados e ampliando seu reconhecimento como distribuidora.' },
+  { year: '2007', title: 'Estrutura para crescer', text: 'Com a conquista da sede própria, a Carol Rolamentos iniciou uma nova etapa de expansão e fortalecimento de sua estrutura. A ampliação da capacidade de armazenagem e o investimento em importações possibilitaram estoques mais robustos, maior poder de negociação e competitividade. Um passo decisivo para consolidar sua atuação como distribuidora de componentes industriais.' },
+  { year: '2026', title: 'Evolução sem perder a essência', text: 'Com mais de 40 anos de história e uma gestão que reúne 30 anos de experiência na empresa, a Carol inicia um novo capítulo de transformação e renovação. A Carol Rolamentos evolui para Carol Componentes Industriais, uma identidade que reflete a diversidade de seu portfólio, com mais de 16 mil itens. Evoluímos sem perder a essência, com o propósito de atender cada vez melhor nossos clientes, acompanhar as necessidades da indústria brasileira e fortalecer parcerias. Preservamos nossa história enquanto construímos um novo capítulo, marcado pela inovação e pelo compromisso com o futuro.' },
+];
+
+export function defaultSettings(products: CatalogLike): SiteSettings {
+  const lines: ProductLine[] = LINE_RULES.map((rule) => {
+    const set = new Set<number>();
+    for (const p of products) if (p.categories.some((c) => rule.families.includes(c.name))) set.add(p.id);
+    for (const id of rule.ids) if (products.some((p) => p.id === id)) set.add(id);
+    return { id: rule.id, name: rule.name, visible: true, productIds: [...set], emptyMessage: EMPTY_LINE_MESSAGE };
+  });
+  return {
+    version: 1,
+    lines,
+    catalog: {
+      pdf: { url: '/downloads/catalogo-carol-componentes.pdf', name: 'catalogo-carol-componentes.pdf', size: 3360084 },
+      cover: '/images/catalog/capa-catalogo-2027.webp',
+      caption: 'PDF · 60 páginas · Tabelas técnicas por família',
+      note: 'Tabelas originais, com identidade Carol Componentes.',
+      chapters: [
+        { name: 'Rolamentos e mancais', page: 6, text: 'Esferas, eixos, buchas e conjuntos de apoio.' },
+        { name: 'Fixação e retenção', page: 16, text: 'Anéis elásticos, arruelas e pinos.' },
+        { name: 'Ferramentaria', page: 23, text: 'Pinos, punções, molas e chavetas.' },
+        { name: 'Grampos e fechos', page: 34, text: 'Fixação vertical, horizontal e pneumática.' },
+        { name: 'Elementos de máquinas', page: 44, text: 'Manípulos, alavancas, cabos e volantes.' },
+        { name: 'Químicos industriais', page: 52, text: 'Manutenção, proteção e fluidos de corte.' },
+      ],
+    },
+    brands: [
+      { id: 'hch', name: 'HCH', logo: '/images/brands/hch.jpg', pdf: null, visible: true },
+      { id: 'vibra-stop', name: 'Vibra-Stop', logo: '/images/brands/vibra-stop.jpg', pdf: null, visible: true },
+      { id: 'kifix', name: 'Kifix', logo: '/images/brands/kifix.jpg', pdf: { url: '/downloads/suppliers/kifix/2026/catalogo-kifix-2026-distribuidor-carol.pdf', name: 'Catálogo Kifix 2026.pdf', size: 7193339 }, visible: true },
+      { id: 'merkbak', name: 'Merkbak', logo: '/images/brands/merkbak.jpg', pdf: null, visible: true },
+    ],
+    contact: {
+      salesEmail: 'vendas@carolcomponentes.com.br',
+      virtualEmail: 'lojavirtual@carolcomponentes.com.br',
+      phone: '(47) 3435-0101',
+      whatsapp: '(47) 99618-0088',
+      street: 'Rua Carlos Willy Boehm, 537',
+      district: 'Santo Antônio',
+      city: 'Joinville',
+      state: 'SC',
+      zip: '89218-301',
+      hours: [
+        { days: 'Segunda a quinta', hours: '08h–12h · 13h–17h30' },
+        { days: 'Sexta-feira', hours: '08h–12h · 13h–17h' },
+      ],
+    },
+    texts: {
+      topbar: 'De Joinville para todo o Brasil',
+      heroTitle: 'Conectando peças,\nsoluções\ne indústrias.',
+      heroText: 'Da manutenção ao próximo projeto, componentes que acompanham a evolução da indústria.',
+      history: DEFAULT_HISTORY.map((m) => ({ ...m })),
+    },
+  };
+}
+
+// ---------- validação e normalização (servidor, navegador e admin) ----------
+const str = (v: unknown, max = 300) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, max).trim();
+const longStr = (v: unknown, max = 4000) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, max);
+const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+// Endereços aceitos: arquivos do próprio site, https e arquivos enviados no modo demonstração.
+export function safeAsset(v: unknown, allowBlob = false): string {
+  const url = String(v ?? '').trim().slice(0, 2000);
+  // blob: só na exibição do modo demonstração (arquivo guardado neste navegador); nunca é gravado.
+  if (allowBlob && /^blob:https?:\/\/[^\s"'<>]+$/i.test(url)) return url;
+  if (/^https:\/\/[^\s"'<>]+$/i.test(url)) return url;
+  if (/^demo-file:[a-f0-9-]{36}$/.test(url)) return url;
+  if (/^\/(?!\/)[A-Za-z0-9_.~%\/-]+(?:#page=\d+)?$/.test(url) && !url.includes('..')) return url;
+  return '';
+}
+const fileOf = (v: unknown, allowBlob: boolean): SiteFile | null => {
+  if (!v || typeof v !== 'object') return null;
+  const f = v as SiteFile; const url = safeAsset(f.url, allowBlob);
+  if (!url) return null;
+  return { url, name: str(f.name, 160) || undefined, size: Number.isFinite(Number(f.size)) && Number(f.size) > 0 ? Math.round(Number(f.size)) : undefined, updatedAt: Number.isFinite(Number(f.updatedAt)) && Number(f.updatedAt) > 0 ? Math.round(Number(f.updatedAt)) : undefined };
+};
+
+/** Confere e limpa as configurações recebidas. Lança erro com mensagem em português. */
+export function sanitizeSettings(input: unknown, fallback: SiteSettings, opts: { allowBlob?: boolean } = {}): SiteSettings {
+  if (!input || typeof input !== 'object') throw Error('Configurações inválidas.');
+  const asset = (v: unknown) => safeAsset(v, !!opts.allowBlob);
+  const file = (v: unknown) => fileOf(v, !!opts.allowBlob);
+  const raw = input as Partial<SiteSettings>;
+  const ids = new Set<string>();
+  const lines = (Array.isArray(raw.lines) ? raw.lines : fallback.lines).slice(0, 24).map((l, i) => {
+    const name = str(l?.name, 80);
+    if (!name) throw Error(`Dê um nome para a linha ${i + 1} do menu.`);
+    let id = slug(str(l?.id, 60)) || slug(name) || 'linha-' + (i + 1);
+    while (ids.has(id)) id += '-' + (i + 1);
+    ids.add(id);
+    const productIds = [...new Set((Array.isArray(l?.productIds) ? l.productIds : []).map(Number).filter((n) => Number.isSafeInteger(n) && n > 0))].slice(0, 5000);
+    return { id, name, visible: l?.visible !== false, productIds, emptyMessage: str(l?.emptyMessage, 300) || EMPTY_LINE_MESSAGE };
+  });
+  const c = (raw.catalog || fallback.catalog) as SiteSettings['catalog'];
+  const pdf = file(c?.pdf) || fallback.catalog.pdf;
+  const chapters = (Array.isArray(c?.chapters) ? c.chapters : fallback.catalog.chapters).slice(0, 12).map((ch) => ({
+    name: str(ch?.name, 80), text: str(ch?.text, 200), page: Math.min(2000, Math.max(1, Math.round(Number(ch?.page) || 1))),
+  })).filter((ch) => ch.name);
+  const brandIds = new Set<string>();
+  const brands = (Array.isArray(raw.brands) ? raw.brands : fallback.brands).slice(0, 60).map((b, i) => {
+    const name = str(b?.name, 60);
+    if (!name) throw Error(`Informe o nome da marca ${i + 1}.`);
+    let id = slug(str(b?.id, 60)) || slug(name) || 'marca-' + (i + 1);
+    while (brandIds.has(id)) id += '-' + (i + 1);
+    brandIds.add(id);
+    return { id, name, logo: asset(b?.logo), pdf: file(b?.pdf), visible: b?.visible !== false };
+  });
+  const k = (raw.contact || fallback.contact) as SiteSettings['contact'];
+  const fc = fallback.contact;
+  const hours = (Array.isArray(k?.hours) ? k.hours : fc.hours).slice(0, 10).map((h) => ({ days: str(h?.days, 60), hours: str(h?.hours, 80) })).filter((h) => h.days || h.hours);
+  const email = (v: unknown, d: string) => { const e = str(v, 120); if (!e) return ''; if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e)) throw Error(`O e-mail ${e} não parece válido.`); return e; };
+  const phone = (v: unknown, label: string) => { const p = str(v, 40); if (p && (p.replace(/\D/g, '').length < 10 || p.replace(/\D/g, '').length > 13)) throw Error(`Confira o ${label}: use DDD e número, por exemplo (47) 3435-0101.`); return p; };
+  const contact = {
+    salesEmail: email(k?.salesEmail, fc.salesEmail), virtualEmail: email(k?.virtualEmail, fc.virtualEmail),
+    phone: phone(k?.phone, 'telefone'), whatsapp: phone(k?.whatsapp, 'WhatsApp'),
+    street: str(k?.street, 120), district: str(k?.district, 80), city: str(k?.city, 80), state: str(k?.state, 2).toUpperCase(), zip: str(k?.zip, 12),
+    hours,
+  };
+  if (!contact.whatsapp) throw Error('O WhatsApp é obrigatório: é por ele que chegam as cotações do site.');
+  const t = (raw.texts || fallback.texts) as SiteSettings['texts'];
+  const history = (Array.isArray(t?.history) ? t.history : fallback.texts.history).slice(0, 8).map((m) => ({ year: str(m?.year, 12), title: str(m?.title, 90), text: longStr(m?.text, 1400).trim() })).filter((m) => m.year || m.title || m.text);
+  const texts = {
+    topbar: str(t?.topbar, 90),
+    heroTitle: longStr(t?.heroTitle, 140).split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 5).join('\n') || fallback.texts.heroTitle,
+    heroText: str(t?.heroText, 260),
+    history,
+  };
+  return {
+    version: 1,
+    lines,
+    catalog: { pdf, cover: asset(c?.cover) || fallback.catalog.cover, caption: str(c?.caption, 120), note: str(c?.note, 200), chapters },
+    brands,
+    contact,
+    texts,
+  };
+}
+
+/** Completa configurações antigas ou parciais com os padrões, sem lançar erro. */
+export function normalizeSettings(input: unknown, fallback: SiteSettings): SiteSettings {
+  try { return sanitizeSettings(input, fallback, { allowBlob: true }); } catch { return fallback; }
+}
+
+// ---------- ajudantes de exibição ----------
+export const digits = (s: string) => String(s || '').replace(/\D/g, '');
+/** tel:+55DDDNUMERO */
+export const telHref = (phone: string) => { const d = digits(phone); return d ? 'tel:+' + (d.length <= 11 ? '55' + d : d) : ''; };
+/** número internacional para wa.me / api.whatsapp.com */
+export const waNumber = (phone: string) => { const d = digits(phone); return d.length <= 11 ? '55' + d : d; };
+export const addressQuery = (c: SiteSettings['contact']) => encodeURIComponent([c.street, c.district, c.city, c.state].filter(Boolean).join(' '));
+export const formatBytes = (n?: number) => !n ? '' : n >= 1048576 ? (n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+export type LineFamily = { name: string; productIds: number[] };
+/** Famílias (categorias) que aparecem dentro de uma linha, com as peças da linha. */
+export function lineFamilies(line: ProductLine, products: { id: number; name: string; categories: { name: string }[] }[]): LineFamily[] {
+  const ids = new Set(line.productIds);
+  const map = new Map<string, number[]>();
+  for (const p of products) {
+    if (!ids.has(p.id)) continue;
+    const family = p.categories[0]?.name || 'Outros';
+    map.set(family, [...(map.get(family) || []), p.id]);
+  }
+  return [...map.entries()].map(([name, productIds]) => ({ name, productIds })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+}

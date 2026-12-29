@@ -40,19 +40,25 @@ const SHOWCASE = [
 ];
 import {
   shortName,
-  pdf,
   type Product,
   normalize,
 } from "@/lib/catalog";
+import { telHref, addressQuery, type Milestone, type SiteSettings } from "@/lib/site-settings";
 
 export function MovementHero({
   products,
+  title,
+  text,
+  catalogPdf,
   query,
   onQuery,
   onProduct,
   onBrowse,
 }: {
   products: Product[];
+  title: string;
+  text: string;
+  catalogPdf: string;
   query: string;
   onQuery: (s: string) => void;
   onProduct: (p: Product) => void;
@@ -122,15 +128,14 @@ export function MovementHero({
       <div className="container movement-opening">
         <div className="movement-copy">
           <h1>
-            Conectando peças,
-            <br />
-            soluções
-            <br />e indústrias.
+            {title.split("\n").map((part, i) => (
+              <span key={i}>
+                {i > 0 && <br />}
+                {part}
+              </span>
+            ))}
           </h1>
-          <p className="movement-description">
-            Da manutenção ao próximo projeto, componentes que acompanham a
-            evolução da indústria.
-          </p>
+          {text && <p className="movement-description">{text}</p>}
           <form
             ref={search}
             className="movement-search"
@@ -229,7 +234,7 @@ export function MovementHero({
             <button className="button primary" onClick={onBrowse}>
               Explorar componentes <ArrowUpRight size={18} />
             </button>
-            <a href={pdf} download className="text-action">
+            <a href={catalogPdf} download className="text-action">
               <Download size={18} /> Catálogo técnico
             </a>
           </div>
@@ -311,9 +316,11 @@ export function MovementHero({
   );
 }
 
-export function MotionStory({ onContact }: { onContact: () => void }) {
+export function MotionStory({ milestones, onContact }: { milestones: Milestone[]; onContact: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  const stepsRef = useRef(milestones.length);
+  stepsRef.current = milestones.length;
   useEffect(() => {
     let frame = 0;
     const tick = () => {
@@ -333,7 +340,8 @@ export function MotionStory({ onContact }: { onContact: () => void }) {
         ),
       );
       ref.current?.style.setProperty("--journey", String(progress));
-      setActive(Math.min(3, Math.floor(progress * 3 + 0.02)));
+      const last = Math.max(0, stepsRef.current - 1);
+      setActive(Math.min(last, Math.floor(progress * last + 0.02)));
     };
     const run = () => {
       if (!frame) frame = requestAnimationFrame(tick);
@@ -347,28 +355,6 @@ export function MotionStory({ onContact }: { onContact: () => void }) {
       window.removeEventListener("resize", run);
     };
   }, []);
-  const milestones = [
-    {
-      year: "1984",
-      title: "O início de uma história",
-      text: "Em 1984, nascia em Joinville, um dos maiores polos industriais de Santa Catarina, a Carol Rolamentos. Com foco no fornecimento de rolamentos para a indústria, iniciou sua trajetória no mercado local, expandindo gradualmente sua atuação regional e estadual. O primeiro capítulo de uma história marcada pela evolução e pelo compromisso com a indústria.",
-    },
-    {
-      year: "1994",
-      title: "Fortalecimento e expansão",
-      text: "Sob nova direção, a Carol Rolamentos iniciou uma fase de crescimento e consolidação no mercado industrial. Ampliou seu portfólio com linhas de fixação e componentes para máquinas, estabeleceu parcerias com marcas tradicionais e fortaleceu sua presença em feiras industriais. Sua atuação ultrapassou gradualmente as fronteiras de Santa Catarina, conquistando novos mercados e ampliando seu reconhecimento como distribuidora.",
-    },
-    {
-      year: "2007",
-      title: "Estrutura para crescer",
-      text: "Com a conquista da sede própria, a Carol Rolamentos iniciou uma nova etapa de expansão e fortalecimento de sua estrutura. A ampliação da capacidade de armazenagem e o investimento em importações possibilitaram estoques mais robustos, maior poder de negociação e competitividade. Um passo decisivo para consolidar sua atuação como distribuidora de componentes industriais.",
-    },
-    {
-      year: "2026",
-      title: "Evolução sem perder a essência",
-      text: "Com mais de 40 anos de história e uma gestão que reúne 30 anos de experiência na empresa, a Carol inicia um novo capítulo de transformação e renovação. A Carol Rolamentos evolui para Carol Componentes Industriais, uma identidade que reflete a diversidade de seu portfólio, com mais de 16 mil itens. Evoluímos sem perder a essência, com o propósito de atender cada vez melhor nossos clientes, acompanhar as necessidades da indústria brasileira e fortalecer parcerias. Preservamos nossa história enquanto construímos um novo capítulo, marcado pela inovação e pelo compromisso com o futuro.",
-    },
-  ];
   return (
     <section
       id="empresa"
@@ -409,7 +395,7 @@ export function MotionStory({ onContact }: { onContact: () => void }) {
             <article
               className="journey-step"
               data-active={active >= i}
-              key={m.year}
+              key={m.year + i}
             >
               <div className="journey-dot" aria-hidden="true">
                 <span />
@@ -425,7 +411,8 @@ export function MotionStory({ onContact }: { onContact: () => void }) {
   );
 }
 
-export function NationalPresence({ onContact }: { onContact: () => void }) {
+export function NationalPresence({ contact, onContact }: { contact: SiteSettings["contact"]; onContact: () => void }) {
+  const q = addressQuery(contact);
   return (
     <section id="localizacao" className="national-presence section">
       <div className="container presence-layout">
@@ -445,15 +432,17 @@ export function NationalPresence({ onContact }: { onContact: () => void }) {
           </p>
           <div className="presence-nav">
             <div className="presence-selected">
-              <span>SC</span>
+              <span>{contact.state || "SC"}</span>
               <strong>Nosso ponto de encontro</strong>
               <MapPin size={21} />
             </div>
           </div>
-          <a className="presence-phone" href="tel:+554734350101">
-            <Phone size={18} />
-            (47) 3435-0101
-          </a>
+          {contact.phone && (
+            <a className="presence-phone" href={telHref(contact.phone)}>
+              <Phone size={18} />
+              {contact.phone}
+            </a>
+          )}
           <button className="text-action presence-contact" onClick={onContact}>
             Converse sobre sua entrega
           </button>
@@ -462,21 +451,25 @@ export function NationalPresence({ onContact }: { onContact: () => void }) {
           <div className="presence-information">
             <MapPin size={29} className="presence-pin" />
             <span className="presence-watermark" aria-hidden="true">
-              SC
+              {contact.state || "SC"}
             </span>
             <p>Nossa base, sua conexão</p>
-            <h3>Joinville, Santa Catarina</h3>
+            <h3>{contact.city}{contact.state === "SC" ? ", Santa Catarina" : contact.state ? ` — ${contact.state}` : ""}</h3>
             <address>
-              Rua Carlos Willy Boehm, 537 — Santo Antônio
+              {[contact.street, contact.district].filter(Boolean).join(" — ")}
               <br />
-              Joinville — SC
-              <br />
-              CEP 89218-301
+              {[contact.city, contact.state].filter(Boolean).join(" — ")}
+              {contact.zip && (
+                <>
+                  <br />
+                  CEP {contact.zip}
+                </>
+              )}
             </address>
             <div className="presence-buttons">
               <a
                 className="button primary"
-                href="https://www.google.com/maps/dir/?api=1&destination=Rua%20Carlos%20Willy%20Boehm%20537%20Joinville%20SC"
+                href={`https://www.google.com/maps/dir/?api=1&destination=${q}`}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -487,14 +480,14 @@ export function NationalPresence({ onContact }: { onContact: () => void }) {
           <div className="presence-map">
             <iframe
               title="Mapa da Carol Componentes em Joinville"
-              src="https://maps.google.com/maps?q=Rua%20Carlos%20Willy%20Boehm%20537%20Joinville%20SC&z=15&output=embed&hl=pt-BR"
+              src={`https://maps.google.com/maps?q=${q}&z=15&output=embed&hl=pt-BR`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
             />
             <a
               className="map-route"
-              href="https://www.google.com/maps/search/?api=1&query=Rua%20Carlos%20Willy%20Boehm%20537%20Joinville%20SC"
+              href={`https://www.google.com/maps/search/?api=1&query=${q}`}
               target="_blank"
               rel="noreferrer"
             >

@@ -3,9 +3,12 @@ import {applyAdminBootstrap} from '../lib/admin-bootstrap';
 import {lookupCompany,contactText,contactHtml,type Contact} from '../lib/company';
 import {validCnpj,normalizedPhone} from '../lib/validation';
 import type {Product} from '../lib/catalog';
+import {defaultSettings,sanitizeSettings} from '../lib/site-settings';
 type Env={BUCKET?:R2Bucket;DB?:D1Database;ADMIN_INITIAL_HASH?:string;ADMIN_BOOTSTRAP?:string;RESEND_API_KEY?:string;EMAIL_FROM?:string};
-const origins=new Set(['https://ramonpmendesx1707.github.io','https://carol-componentes-v2.safc-conceicao87.chatgpt.site','http://127.0.0.1:4173','http://127.0.0.1:4174','http://127.0.0.1:8787']);
+const origins=new Set(['https://rpmintegragit.github.io','https://ramonpmendesx1707.github.io','https://carol-componentes-v2.safc-conceicao87.chatgpt.site','http://127.0.0.1:4173','http://127.0.0.1:4174','http://127.0.0.1:8787']);
 const catalogStateId='catalog_v2';
+const siteStateId='site_v4';
+const FILE_LIMIT={pdf:40_000_000,image:6_000_000};
 const enc=new TextEncoder();
 async function digest(s:string){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)))].map(n=>n.toString(16).padStart(2,'0')).join('')}
 async function passwordHash(password:string,salt:string){const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:100000},key,256);return [...new Uint8Array(bits)].map(n=>n.toString(16).padStart(2,'0')).join('')}
@@ -25,11 +28,12 @@ export function validateCatalog(input:unknown):Product[]{
  return result.map((p,i)=>{const raw=input[i] as Product;const documents=(raw.documents||[]).slice(0,30).map(d=>({title:String(d.title||'').slice(0,200),url:safeUrl(d.url),sourceUrl:d.sourceUrl?safeUrl(d.sourceUrl):undefined,kind:['pdf','zip','restricted','other'].includes(d.kind)?d.kind:'other' as const,note:String(d.note||'').slice(0,500)}));const videos=(raw.videos||[]).slice(0,10).map(v=>({title:String(v.title||'').slice(0,200),url:safeUrl(v.url),sourceUrl:v.sourceUrl?safeUrl(v.sourceUrl):undefined,hosted:!!v.hosted,reason:String(v.reason||'').slice(0,300)}));const technicalSections=(raw.technicalSections||[]).slice(0,20).map(s=>({title:String(s.title||'').slice(0,200),columns:(s.columns||[]).slice(0,30).map(x=>String(x).slice(0,200)),rows:(s.rows||[]).slice(0,1000).map(row=>row.slice(0,30).map(x=>String(x).slice(0,300))),items:(s.items||[]).slice(0,100).map(x=>({name:String(x.name||'').slice(0,200),value:String(x.value||'').slice(0,2000)})),images:(s.images||[]).slice(0,20).map(x=>safeUrl(x)),note:String(s.note||'').slice(0,1000)}));return {...p,supplier:String(raw.supplier||raw.brand||'').slice(0,100),sourceUrl:raw.sourceUrl?safeUrl(raw.sourceUrl):undefined,documents,videos,technicalSections}});
 }
 export async function catalogApi(request:Request,env:Env):Promise<Response|null>{
- const url=new URL(request.url),path=url.pathname;if(!['/api/catalog','/api/company','/api/contact'].includes(path)&&!path.startsWith('/api/manage/')&&!path.startsWith('/api/media/'))return null;
+ const url=new URL(request.url),path=url.pathname;if(!['/api/catalog','/api/company','/api/contact','/api/site'].includes(path)&&!path.startsWith('/api/manage/')&&!path.startsWith('/api/media/'))return null;
  const origin=request.headers.get('Origin');const allowed=!origin||origins.has(origin);const headers:Record<string,string>={'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'};
- if(origin&&allowed)headers['Access-Control-Allow-Origin']=origin;headers['Access-Control-Allow-Headers']='Content-Type, Authorization';headers['Access-Control-Allow-Methods']='GET, POST, PUT, OPTIONS';
+ if(origin&&allowed)headers['Access-Control-Allow-Origin']=origin;headers['Access-Control-Allow-Headers']='Content-Type, Authorization, X-File-Name';headers['Access-Control-Allow-Methods']='GET, POST, PUT, OPTIONS';
  const reply=(data:unknown,status=200)=>Response.json(data,{status,headers});if(!allowed)return reply({error:'Origem não autorizada.'},403);if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
  try{
+ if(path.startsWith('/api/media/files/')){const id=path.split('/').pop()||'';if(!/^[a-f0-9-]{36}$/.test(id)||!env.BUCKET)return reply({error:'Arquivo não encontrado.'},404);const object=await env.BUCKET.get('files/'+id);if(!object)return reply({error:'Arquivo não encontrado.'},404);return new Response(object.body,{headers:{...headers,'Content-Type':object.httpMetadata?.contentType||'application/octet-stream','Content-Disposition':object.httpMetadata?.contentDisposition||'inline','Cache-Control':'public,max-age=31536000,immutable'}});}
  if(path.startsWith('/api/media/')){if(!/^\/api\/media\/[a-f0-9-]{36}$/.test(path)||!env.BUCKET)return reply({error:'Imagem não encontrada.'},404);const object=await env.BUCKET.get('products/'+path.split('/').pop());if(!object)return reply({error:'Imagem não encontrada.'},404);return new Response(object.body,{headers:{...headers,'Content-Type':object.httpMetadata?.contentType||'image/webp','Cache-Control':'public,max-age=31536000,immutable'}});}
  if(path==='/api/company'){const cnpj=url.searchParams.get('cnpj')||'';if(!validCnpj(cnpj))return reply({error:'CNPJ inválido.'},400);try{return reply(await lookupCompany(cnpj))}catch{return reply({error:'Consulta indisponível agora. Continue com seus dados.'},503)}}
  const db=env.DB;if(!db)return reply({error:'Servidor de catálogo ainda não configurado.'},503);
@@ -71,7 +75,9 @@ export async function catalogApi(request:Request,env:Env):Promise<Response|null>
  }
  const catalog=JSON.parse(row!.payload) as {products:Product[]};
  if(path==='/api/catalog')return reply({...catalog,revision:row!.revision});
- if(Number(request.headers.get('Content-Length')||0)>16_000_000)return reply({error:'Carga excede 16 MB.'},413);
+ const siteRow=async()=>db.prepare('SELECT payload,revision FROM cc_state WHERE id=?').bind(siteStateId).first<{payload:string;revision:number}>();
+ if(path==='/api/site'){const site=await siteRow();return site?reply({settings:JSON.parse(site.payload),revision:site.revision}):reply({error:'Sem configurações salvas.'},404)}
+ if(path!=='/api/manage/file'&&Number(request.headers.get('Content-Length')||0)>16_000_000)return reply({error:'Carga excede 16 MB.'},413);
  if(path==='/api/contact'){
  if(request.method!=='POST')return reply({error:'Método inválido.'},405);const p=await request.json() as Contact&{website?:string};const phone=normalizedPhone(String(p.phone||''));if(!validCnpj(String(p.cnpj||''))||!phone||p.website||!/^[-a-f0-9]{36}$/i.test(p.id||''))return reply({error:'Confira CNPJ e telefone.'},400);
  const old=await db.prepare('SELECT payload FROM cc_contacts WHERE id=?').bind(p.id).first<{payload:string}>();if(old){const data=JSON.parse(old.payload);return reply({id:p.id,simulated:true,whatsappUrl:'https://api.whatsapp.com/send?phone=5547996180088&text='+encodeURIComponent(contactText(data))})}
@@ -97,6 +103,27 @@ export async function catalogApi(request:Request,env:Env):Promise<Response|null>
  if(path==='/api/manage/mail'){const id=url.searchParams.get('id')||'';const mail=await db.prepare('SELECT html FROM cc_contacts WHERE id=?').bind(id).first<{html:string}>();return mail?reply({html:mail.html}):reply({error:'Contato não encontrado.'},404);}
  if(path==='/api/manage/backups'){const r=await db.prepare('SELECT id,payload,created FROM cc_backups ORDER BY created DESC LIMIT 20').all();return reply({backups:r.results});}
  if(path==='/api/manage/contacts'){const contacts=await db.prepare('SELECT id,payload,status,created FROM cc_contacts ORDER BY created DESC LIMIT 100').all();return reply({contacts:contacts.results})}
+ if(path==='/api/manage/site'){
+ const site=await siteRow();
+ if(request.method==='GET')return reply(site?{settings:JSON.parse(site.payload),revision:site.revision,files:{}}:{settings:null,revision:0,files:{}});
+ if(request.method!=='PUT')return reply({error:'Método inválido.'},405);
+ const p=await request.json() as {settings:unknown;revision:number};const clean=sanitizeSettings(p.settings,defaultSettings(catalog.products));const current=site?.revision||0;if((p.revision||0)!==current)return reply({error:'As configurações foram alteradas em outra sessão. Recarregue antes de salvar.'},409);
+ const payload=JSON.stringify(clean);
+ if(site){const result=await db.batch([db.prepare('INSERT INTO cc_backups VALUES (?,?,?)').bind(crypto.randomUUID(),JSON.stringify({site:JSON.parse(site.payload),revision:site.revision}),Date.now()),db.prepare('UPDATE cc_state SET payload=?,revision=revision+1 WHERE id=? AND revision=?').bind(payload,siteStateId,current)]);if(result[1].meta.changes!==1)return reply({error:'Configurações alteradas em outra sessão. Recarregue.'},409)}
+ else{const result=await db.prepare('INSERT OR IGNORE INTO cc_state(id,payload,revision) VALUES (?,?,1)').bind(siteStateId,payload).run();if(result.meta.changes!==1)return reply({error:'Configurações alteradas em outra sessão. Recarregue.'},409)}
+ return reply({settings:clean,revision:current+1,files:{}});
+ }
+ if(path==='/api/manage/file'){
+ if(request.method!=='POST')return reply({error:'Método inválido.'},405);if(!env.BUCKET)return reply({error:'Armazenamento de arquivos indisponível.'},503);
+ const type=(request.headers.get('Content-Type')||'').split(';')[0].trim();const kind=type==='application/pdf'?'pdf':/^image\/(png|jpeg|webp)$/.test(type)?'image':'';if(!kind)return reply({error:'Envie um PDF ou uma imagem JPG, PNG ou WebP.'},400);
+ const length=Number(request.headers.get('Content-Length')||0);if(length>FILE_LIMIT[kind])return reply({error:kind==='pdf'?'O PDF passa de 40 MB.':'A imagem passa de 6 MB.'},413);
+ const bytes=new Uint8Array(await request.arrayBuffer());if(!bytes.length||bytes.length>FILE_LIMIT[kind])return reply({error:'Arquivo vazio ou grande demais.'},400);
+ const ascii=(a:number,b:number)=>new TextDecoder().decode(bytes.slice(a,b));const isPdf=ascii(0,5)==='%PDF-';const isImage=(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71)||(bytes[0]===255&&bytes[1]===216&&bytes[2]===255)||(ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP');
+ if(kind==='pdf'?!isPdf:!isImage)return reply({error:'O conteúdo do arquivo não corresponde ao tipo informado.'},400);
+ const name=decodeURIComponent(request.headers.get('X-File-Name')||'').replace(/[\r\n"\\]/g,'').slice(0,160)||(kind==='pdf'?'catalogo.pdf':'imagem');const id=crypto.randomUUID();
+ await env.BUCKET.put('files/'+id,bytes,{httpMetadata:{contentType:type,contentDisposition:`inline; filename*=UTF-8''${encodeURIComponent(name)}`}});
+ return reply({url:new URL('/api/media/files/'+id,request.url).href,name,size:bytes.length});
+ }
  if(path==='/api/manage/catalog'){
  if(request.method==='GET')return reply({...catalog,revision:row!.revision});if(request.method!=='PUT')return reply({error:'Método inválido.'},405);const p=await request.json() as {products:unknown;revision:number};const products=validateCatalog(p.products);if(enc.encode(JSON.stringify({products})).length>1800000)return reply({error:'Os dados do catálogo excedem 1,8 MB. Reduza descrições extensas ou divida o acervo antes de importar.'},413);if(p.revision!==row!.revision)return reply({error:'Outro usuário alterou o catálogo. Recarregue antes de salvar.'},409);
  const result=await db.batch([db.prepare('INSERT INTO cc_backups SELECT ?,payload,? FROM cc_state WHERE id=? AND revision=?').bind(crypto.randomUUID(),Date.now(),catalogStateId,p.revision),db.prepare('UPDATE cc_state SET payload=?,revision=revision+1 WHERE id=? AND revision=?').bind(JSON.stringify({products}),catalogStateId,p.revision),db.prepare('DELETE FROM cc_backups WHERE id NOT IN (SELECT id FROM cc_backups ORDER BY created DESC LIMIT 20)')]);if(result[1].meta.changes!==1)return reply({error:'Catálogo alterado em outra sessão. Recarregue.'},409);return reply({products,revision:p.revision+1});

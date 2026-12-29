@@ -8,8 +8,8 @@ export const DEMO_MODE=env.VITE_CAROL_STATIC==='1'&&!env.VITE_CAROL_API_ORIGIN;
 export async function apiFetch(path:string,init:RequestInit={}){
  if(DEMO_MODE){const {staticFetch}=await import('./static-backend');return staticFetch(path,init)}
  const r=await fetch(new URL(path,API_ORIGIN),{...init,credentials:'omit'});
- if(r.ok&&(path==='/api/catalog'||path==='/api/manage/catalog')){
-  const data=await r.json() as {products:Record<string,unknown>[]};
+ if(r.ok&&['/api/catalog','/api/manage/catalog','/api/site','/api/manage/site'].includes(path)){
+  const data=await r.json() as Record<string,unknown>;
   const base=env.BASE_URL||'/';
   // Build the canonical prefix without an asset literal: the Pages transform
   // must never rewrite the prefix used to recognize API payloads.

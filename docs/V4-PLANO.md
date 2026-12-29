@@ -1,0 +1,25 @@
+# V4 · Plano das mudanças pedidas pelas gestoras (29/12/2026)
+
+Base: V4 4.0.0 (cópia da V2 v2.10.3). Tudo aplicado só na V4.
+
+## Pedidos e interpretação
+
+| # | Pedido | O que será feito |
+|---|---|---|
+| 1 | Linhas de produtos fixas na horizontal, como no exemplo, com os subs ao passar o mouse; poder alterar à mão os itens de cada linha | Faixa azul-marinho fixa abaixo do cabeçalho com as 8 linhas (Rolamentos, Mancais e Buchas · Terminais de Rótulas e Rótulas · Anéis e Pinos Elásticos · Linha para Ferramentarias · Chavetas · Grampos de Fixação e Fechos · Amortecedores de Impacto · Termoplásticos e Termofixos). Ao passar o mouse abre um painel com as famílias da linha e, ao passar por cada família, as peças com foto. Clique filtra o catálogo pela linha ou pela família. Divisão inicial feita pela RPM; no admin, aba Linhas do menu, cada linha tem nome, ordem, visibilidade e os itens marcados por família ou por peça. Linha sem itens mostra convite para consultar a equipe. Celular: faixa com rolagem lateral e as linhas também no menu. A seção Todas as famílias passa a seguir as mesmas linhas. |
+| 2 | Catálogo 01/2027: trocar o PDF pelo admin, sem ficar fixo no código | Aba Catálogo PDF: enviar o PDF novo, a capa (já carregada com a capa 01/2027 enviada), a linha de descrição (ex.: PDF · 64 páginas · Edição 01/2027) e as 6 seções técnicas com a página de cada uma. Botões Baixar catálogo, capa, visualizador e o link do topo usam o arquivo do admin. |
+| 3 | Horário: segunda a quinta 08h–12h · 13h–17h30; sexta igual (08h–12h · 13h–17h) | Corrigido no site e nos dados para o Google; editável no admin (aba Contato e horários). |
+| 4 | Marcas abrem o catálogo PDF da marca, não o site do fabricante; manter PDFs, logos e cadastrar marcas novas pelo admin, refletindo em todo o site e no carrossel | Aba Marcas e catálogos: nome, logo, PDF, mostrar no carrossel, ordem, incluir e remover. Clique no logo abre o PDF. Marca sem PDF aparece sem link. Carrossel se ajusta à quantidade (parado e centralizado quando cabem todas; em movimento quando passam da largura). Kifix já configurada com o catálogo 2026 de distribuidor enviado. |
+| 5 | Topo: tirar "Produtos", topo maior (logo e letras), telefone e e-mail perto do WhatsApp | Cabeçalho mais alto, logo e nome maiores, menu sem "Produtos", bloco com (47) 3435-0101 e vendas@carolcomponentes.com.br ao lado do botão WhatsApp (47) 99618-0088. Em telas menores o telefone e o e-mail vão para a faixa escura do topo. |
+| + | Admin excelente para usuárias leigas e independência em outras áreas | Admin reorganizado em abas com painel inicial: Produtos (melhorado: linhas do menu no cadastro, busca e filtros), Linhas do menu, Catálogo PDF, Marcas e catálogos, Contato e horários, Textos do site (faixa do topo, frase e texto do início, linha do tempo da história) e Ferramentas (Excel, destaques, contatos recebidos, cópias de segurança). Pré-visualização, avisos claros, confirmação antes de remover, desfazer com Restaurar. |
+
+## Arquitetura
+
+- `lib/site-settings.ts`: tipo e padrões das configurações do site (linhas, catálogo, marcas, contato, horários, textos).
+- Leitura pública `GET /api/site`; gravação `PUT /api/manage/site` (com revisão e cópia de segurança); arquivos `POST /api/manage/file` (PDF e imagem).
+- GitHub Pages (modo demonstração): tudo no IndexedDB do navegador (`lib/static-backend.ts`), inclusive os PDFs enviados.
+- Servidor real (Worker + D1 + R2, `build/catalog-api.ts`): mesmas rotas, configurações no D1 (`cc_state` id `site_v4`) e arquivos no R2 (`files/<id>`), servidos em `/api/media/files/<id>`.
+
+## Validação
+
+`npx tsc --noEmit`, `npm run build:pages`, `npm run build`, Playwright 320/390/768/1024/1440 no site e no admin, fluxo completo no admin (trocar PDF, incluir marca com logo e PDF, mexer em linha, mudar horário) refletindo no site, prints por pedido.
