@@ -1,3 +1,10 @@
+# V4 — Projeto separado, cópia idêntica da V2 v2.10.3 — 29/12/2026 — v4.0.0
+
+- Criada a partir do commit e0a8927 da V2 (v2.10.3), com todo o histórico, conteúdo, catálogo (228 produtos / 2.362 referências) e funções iguais.
+- Repositório próprio `rpmintegragit/carol-componentes-v4`, publicado no GitHub Pages em https://rpmintegragit.github.io/carol-componentes-v4/ pelo mesmo workflow (push na main).
+- Única diferença de código: endereço base `/carol-componentes-v4/` (vite.pages.config.ts, generate-seo.mjs, preview-pages.mjs), nome e versão do pacote e nome do workflow. O admin de demonstração guarda os dados separados por endereço, então não se mistura com a V2 nem com a V3.
+- V2, V3 e V4 são independentes: correção feita numa não vai para as outras sozinha.
+
 # V2 — Barra de comparação legível — 15/12/2026 — v2.10.3
 
 - O texto "N peças selecionadas" e o botão de fechar da barra de comparação saíam em azul-escuro sobre o fundo marinho (ilegíveis). Agora em branco. Validação: cor medida no navegador (texto e botões rgb 255,255,255), build:pages e build (Worker) OK.
