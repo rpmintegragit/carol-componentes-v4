@@ -21,7 +21,12 @@ jobs:
           cache: npm
       - run: npm run install:ci
       - run: npx tsc --noEmit
+      # Base e endereço do site: vêm das variáveis do repositório (Settings > Secrets and variables > Actions > Variables).
+      # Sem variável, continua o endereço de validação https://rpmintegragit.github.io/carol-componentes-v4/.
       - run: npm run build:pages
+        env:
+          CAROL_PAGES_BASE: ${{ vars.CAROL_PAGES_BASE || '/carol-componentes-v4/' }}
+          CAROL_SITE_ORIGIN: ${{ vars.CAROL_SITE_ORIGIN || 'https://rpmintegragit.github.io' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

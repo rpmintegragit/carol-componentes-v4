@@ -2,6 +2,7 @@
 // Linhas do menu, catálogo PDF, marcas e catálogos, contato, horários e textos.
 // O site começa com estes padrões e troca pelo que estiver salvo no servidor
 // (ou, no GitHub Pages, no navegador: lib/static-backend.ts).
+import { cleanDeep } from './brand';
 
 export type SiteFile = { url: string; name?: string; size?: number; updatedAt?: number };
 export type ProductLine = { id: string; name: string; visible: boolean; productIds: number[]; emptyMessage: string };
@@ -9,8 +10,34 @@ export type TechnicalChapter = { name: string; text: string; page: number };
 export type BrandEntry = { id: string; name: string; logo: string; pdf: SiteFile | null; visible: boolean };
 export type HoursRow = { days: string; hours: string };
 export type Milestone = { year: string; title: string; text: string };
+/**
+ * Uma das três peças que giram em volta do anel no topo da página inicial.
+ * A imagem já vem preparada (recorte, fundo transparente, quadro quadrado): lib/hero-image.ts.
+ */
+export type HeroPiece = {
+  image: string;
+  /** produto aberto ao clicar na peça (sem produto: abre o catálogo) */
+  productId: number | null;
+  /** palavra em destaque, ex.: Flexionar */
+  verb: string;
+  /** frase curta da legenda */
+  line: string;
+  /** escala da peça no centro e em volta do anel (calculadas ao preparar a imagem) */
+  main: number;
+  sat: number;
+  /** área clicável da peça dentro do quadro (inset CSS) */
+  hit: string;
+  /** ajuste fino de tamanho feito pela gestora: 0,8 a 1,2 */
+  scale: number;
+  origin: 'padrao' | 'envio' | 'catalogo';
+  /** de onde veio a imagem, para mostrar no admin */
+  note: string;
+  /** lado maior da peça em pixels (0 = imagem original do site) */
+  px: number;
+};
 export type SiteSettings = {
   version: 1;
+  hero: { pieces: HeroPiece[] };
   lines: ProductLine[];
   catalog: { pdf: SiteFile; cover: string; caption: string; note: string; chapters: TechnicalChapter[] };
   brands: BrandEntry[];
@@ -22,7 +49,7 @@ export type SiteSettings = {
   texts: { topbar: string; heroTitle: string; heroText: string; history: Milestone[] };
 };
 
-type CatalogLike = { id: number; categories: { name: string }[] }[];
+type CatalogLike = { id: number; slug?: string; categories: { name: string }[] }[];
 
 const EMPTY_LINE_MESSAGE = 'Linha disponível sob consulta. Fale com a nossa equipe para conhecer as opções e medidas.';
 
@@ -37,6 +64,19 @@ const LINE_RULES: { id: string; name: string; families: string[]; ids: number[] 
   { id: 'amortecedores-impacto', name: 'Amortecedores de Impacto', families: ['Amortecedores de borracha', 'Amortecedores de mola', 'Bases antivibratórias', 'Batentes industriais', 'Coxins amortecedores', 'Calços, ventosas e arruelas', 'Pendurais e amortecedores HVAC'], ids: [] },
   { id: 'termoplasticos-termofixos', name: 'Termoplásticos e Termofixos', families: ['Volantes', 'Manípulos', 'Alavancas', 'Maçanetas', 'Knobs', 'Manivelas', 'Puxadores', 'Cabos', 'Botões', 'Chaves de Fecho', 'Dobradiças', 'Engrenagens', 'Esferas de Baquelite', 'Pés Niveladores', 'Visores de Óleo'], ids: [] },
 ];
+
+// As três peças entregues em 29/12/2026 (fotos reais recortadas em public/images/hero).
+// Ordem inicial da referência das gestoras: Flexionar no centro, Nivelar no alto, Amortecer embaixo.
+const DEFAULT_HERO: (Omit<HeroPiece, 'productId'> & { slug: string })[] = [
+  { slug: 'vibra-stop-flex-com-2-chapas', verb: 'Flexionar', line: 'Molas e suportes para absorção de vibrações', image: '/images/hero/flex-com-2-chapas.webp', main: 1, sat: 0.31, hit: '24% 22%', scale: 1, origin: 'padrao', note: '', px: 0 },
+  { slug: 'merkbak-pna-pe-nivelador-articulado', verb: 'Nivelar', line: 'Base articulada firme em qualquer piso', image: '/images/hero/pna-pe-nivelador.webp', main: 0.66, sat: 0.25, hit: '8% 30%', scale: 1, origin: 'padrao', note: '', px: 0 },
+  { slug: 'vibra-stop-tradicional-com-chapa', verb: 'Amortecer', line: 'Absorve vibração e impacto da operação', image: '/images/hero/tradicional-com-chapa.webp', main: 0.9, sat: 0.34, hit: '24% 15% 18% 25%', scale: 1, origin: 'padrao', note: '', px: 0 },
+];
+export const HERO_SCALE = { min: 0.8, max: 1.2 };
+/** As três peças originais do site, ligadas aos produtos do catálogo atual. */
+export function defaultHeroPieces(products: CatalogLike): HeroPiece[] {
+  return DEFAULT_HERO.map(({ slug: s, ...piece }) => ({ ...piece, productId: products.find((p) => p.slug === s)?.id ?? null }));
+}
 
 export const DEFAULT_HISTORY: Milestone[] = [
   { year: '1984', title: 'O início de uma história', text: 'Em 1984, nascia em Joinville, um dos maiores polos industriais de Santa Catarina, a Carol Rolamentos. Com foco no fornecimento de rolamentos para a indústria, iniciou sua trajetória no mercado local, expandindo gradualmente sua atuação regional e estadual. O primeiro capítulo de uma história marcada pela evolução e pelo compromisso com a indústria.' },
@@ -54,6 +94,7 @@ export function defaultSettings(products: CatalogLike): SiteSettings {
   });
   return {
     version: 1,
+    hero: { pieces: defaultHeroPieces(products) },
     lines,
     catalog: {
       pdf: { url: '/downloads/catalogo-carol-componentes.pdf', name: 'catalogo-carol-componentes.pdf', size: 3360084 },
@@ -170,14 +211,41 @@ export function sanitizeSettings(input: unknown, fallback: SiteSettings, opts: {
     heroText: str(t?.heroText, 260),
     history,
   };
-  return {
-    version: 1,
+  const heroRaw = (raw as { hero?: { pieces?: unknown } }).hero;
+  const heroList = Array.isArray(heroRaw?.pieces) ? (heroRaw.pieces as Partial<HeroPiece>[]) : fallback.hero.pieces;
+  const num = (v: unknown, min: number, max: number, d: number) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : d; };
+  const pieces: HeroPiece[] = [0, 1, 2].map((i) => {
+    const d = fallback.hero.pieces[i];
+    const h = heroList[i] || d;
+    const image = asset(h?.image);
+    if (!image) return { ...d };
+    const id = Number(h?.productId);
+    const hit = String(h?.hit ?? '').trim();
+    const origin = h?.origin === 'envio' || h?.origin === 'catalogo' ? h.origin : 'padrao';
+    return {
+      image,
+      productId: Number.isSafeInteger(id) && id > 0 ? id : null,
+      verb: str(h?.verb, 24) || d.verb,
+      line: str(h?.line, 90),
+      main: num(h?.main, 0.2, 2, d.main),
+      sat: num(h?.sat, 0.08, 0.8, d.sat),
+      hit: /^(?:\d{1,2}(?:\.\d+)?%\s*){1,4}$/.test(hit) ? hit : d.hit,
+      scale: num(h?.scale, HERO_SCALE.min, HERO_SCALE.max, 1),
+      origin,
+      note: str(h?.note, 160),
+      px: Math.round(num(h?.px, 0, 100000, 0)),
+    };
+  });
+  // Marca única: nenhum texto, nome de arquivo ou link salvo pelo admin cita o nome antigo (lib/brand.ts).
+  return cleanDeep({
+    version: 1 as const,
+    hero: { pieces },
     lines,
     catalog: { pdf, cover: asset(c?.cover) || fallback.catalog.cover, caption: str(c?.caption, 120), note: str(c?.note, 200), chapters },
     brands,
     contact,
     texts,
-  };
+  });
 }
 
 /** Completa configurações antigas ou parciais com os padrões, sem lançar erro. */

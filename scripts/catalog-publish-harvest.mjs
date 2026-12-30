@@ -2,6 +2,8 @@
 import {readFile,writeFile,stat} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+// Marca única: o nome antigo nunca entra no catálogo ativo (textos, slugs, caminhos e links). Ver lib/brand.ts.
+import {cleanDeep} from '../lib/brand.ts';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const read=async relative=>JSON.parse(await readFile(join(root,relative),'utf8'));
 const ledger=await read('data/harvest/status.json');
@@ -11,7 +13,7 @@ const sourcePriority={carolfix:0,merkbak:1,kifix:1,vibrastop:1};
 const additions=[];
 for(const [key,entry] of Object.entries(ledger.products)){
  if(!['review_ready','staged','published'].includes(entry.status))continue;
- const product=await read(entry.productFile);
+ const product=cleanDeep(await read(entry.productFile));
  if(product.price&&Number(product.price)>0)throw Error(`Preço de fornecedor detectado: ${key}`);
  if(/\(at[eé].*dias|embarque|frete gr[aá]tis/i.test(product.summary+' '+product.description))throw Error(`Prazo comercial detectado: ${key}`);
  if(!product.image||!product.categories?.length||!product.variations?.length)throw Error(`Produto incompleto: ${key}`);

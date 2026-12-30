@@ -57,6 +57,7 @@ import { FamiliesIndex } from "./families-index";
 import { LinesBar } from "./lines-bar";
 import { searchScores } from "@/lib/search";
 import { useSiteSettings } from "@/lib/use-site";
+import { cleanList } from "@/lib/brand";
 import { telHref, waNumber } from "@/lib/site-settings";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import {
@@ -210,6 +211,8 @@ export default function Experience({
         // No site de demonstração (Pages) o catálogo editado no /admin deste
         // navegador vale mesmo com menos produtos que o catálogo original.
         if (Array.isArray(d?.products) && d.products.length && (d.products.length >= initialProducts.length || d.source === "demo")) {
+          // Marca única: dados editados no admin nunca mostram o nome antigo (lib/brand.ts).
+          d.products = cleanList(d.products);
           setProducts(d.products);
           setQuotes((q) =>
             q.filter((i) =>
@@ -1189,6 +1192,7 @@ export default function Experience({
         <main>
           <HeroV4
             products={products}
+            pieces={site.hero.pieces}
             title={site.texts.heroTitle}
             text={site.texts.heroText}
             catalogPdf={site.catalog.pdf.url}

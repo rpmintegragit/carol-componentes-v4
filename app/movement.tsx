@@ -1,10 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, MapPin, Phone } from "lucide-react";
-import { Instagram, Facebook, Linkedin } from "./social-icons";
 import { telHref, addressQuery, type Milestone, type SiteSettings } from "@/lib/site-settings";
 
-// O hero da V4 fica em app/hero.tsx. Aqui seguem a história, a presença e as redes.
+// O hero da V4 fica em app/hero.tsx. Aqui seguem a história e a presença (endereço e mapa).
 
 export function MotionStory({ milestones, onContact }: { milestones: Milestone[]; onContact: () => void }) {
   const ref = useRef<HTMLElement>(null);
@@ -191,75 +190,4 @@ export function NationalPresence({ contact, onContact }: { contact: SiteSettings
       </div>
     </section>
   );
-}
-
-export function SocialConnections() {
-  const channels = [
-    {
-      name: "Instagram",
-      icon: Instagram,
-      title: "A Carol no seu dia a dia.",
-      text: "Conheça nosso canal de imagens e publicações. Salve o que interessa e acompanhe a equipe.",
-      url: "https://www.instagram.com/carolfixbrasil/",
-      action: "Explorar Instagram",
-    },
-    {
-      name: "Facebook",
-      icon: Facebook,
-      title: "Mantenha a conversa por perto.",
-      text: "Acesse a página já utilizada pela equipe para consultar publicações e acompanhar as novidades.",
-      url: "https://www.facebook.com/carolrolamentos.joinville.9",
-      action: "Ver página no Facebook",
-    },
-    {
-      name: "LinkedIn",
-      icon: Linkedin,
-      title: "Conexões que movem a indústria.",
-      text: "Conheça a trajetória e a presença da equipe de Joinville na rede profissional.",
-      url: "https://www.linkedin.com/company/carol-rolamentos-joinville/",
-      action: "Conhecer no LinkedIn",
-    },
-  ];
-  return (
-    <section id="conexoes" className="social-connections section">
-      <div className="container">
-        <div className="social-heading">
-          <h2>
-            A conversa continua.
-            <br />
-            Além das peças.
-          </h2>
-          <p>
-            Encontre a Carol também nas redes. Escolha seu canal e acompanhe as
-            publicações diretamente na plataforma.
-          </p>
-        </div>
-        <div className="social-channels">
-          {channels.map((c) => (
-            <a
-              key={c.name}
-              href={c.url}
-              target="_blank"
-              rel="noreferrer"
-              className="social-channel"
-            >
-              <div className="social-platform">
-                <span className="social-logo">
-                  <c.icon width={42} height={42} />
-                </span>
-                <span>{c.name}</span>
-                <ExternalSocial />
-              </div>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-              <span className="social-action">{c.action}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-function ExternalSocial() {
-  return <ArrowUpRight size={18} aria-hidden="true" />;
 }

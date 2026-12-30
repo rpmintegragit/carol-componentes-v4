@@ -1,0 +1,30 @@
+// Worker de produção da Carol Componentes (domínio próprio). Passo a passo em docs/PUBLICACAO-DOMINIO.md.
+// Antes do primeiro deploy: criar o D1 e o R2 na conta da Carol e colar o database_id abaixo.
+// Segredos (nunca aqui nem no Git): ADMIN_BOOTSTRAP (obrigatório), RESEND_API_KEY e EMAIL_FROM (opcionais).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "carol-componentes",
+  "main": "worker/producao.ts",
+  "compatibility_date": "2026-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist-producao",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "carol-componentes",
+      // trocar pelo id que o comando "wrangler d1 create carol-componentes" mostrar
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "carol-componentes-arquivos" }],
+  "routes": [{ "pattern": "carolcomponentes.com.br", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "preview_urls": false
+}

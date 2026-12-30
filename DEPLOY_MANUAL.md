@@ -1,3 +1,5 @@
+> **V4 (30/12/2026): para publicar no domínio carolcomponentes.com.br siga [docs/PUBLICACAO-DOMINIO.md](docs/PUBLICACAO-DOMINIO.md).** O texto abaixo é da V2 e fica como histórico.
+
 > Atualização v2.3.0: consulte [administração e integrações](docs/ADMINISTRACAO.md) para o backend compartilhado, autenticação, Excel, CNPJ e e-mail. As limitações antigas de catálogo exclusivamente estático foram substituídas pela arquitetura descrita nesse documento.
 
 # Instalação, GitHub Pages e domínio oficial

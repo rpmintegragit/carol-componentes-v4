@@ -38,3 +38,12 @@ Pedido: "fundo azul, letras brancas e destaques em laranja", o mais próximo pos
 | Cabeçalho azul com logo branco, barra laranja e WhatsApp contornado | app/v4-tema.css + carol-symbol-light.png |
 
 Medidas tiradas da referência (952 px) e levadas para 1440 px: título ~62 px com recuo de 0,62 em para a barra; anel laranja com raio --R (15vw, 150–236 px); Nivelar a 1,36 R e −34°, Amortecer a 1,12 R e 147°; legenda a 0,86 R abaixo do centro.
+
+## 4.3.0 (30/12/2026)
+
+| # | Pedido | O que foi feito |
+|---|---|---|
+| 1 | Trocar as 3 fotos animadas da abertura pelo admin, com dimensões sugeridas, travas contra resolução baixa e orientação de uso; subir imagem ou escolher a imagem de qualquer produto cadastrado | Aba Peças da abertura: enviar imagem ou escolher do catálogo; tratamento automático igual ao das peças originais; conferência com laudo (bloqueia resolução baixa, fundo que não sai, ficha técnica, tabela e páginas do catálogo); prévia com a animação real; palavra, legenda, produto do clique e tamanho editáveis; volta à original |
+| 2 | Trocar Carolfix por Carol Componentes em todos os lugares, inclusive imagens e o que vier depois | Catálogo, endereços, pasta de imagens, links e textos limpos; imagens (OCR) e PDFs conferidos; proteção permanente em lib/brand.ts e trava no build |
+| 3 | Facilitar a classificação das famílias: Excel com modelo e exemplos, validação antes de importar, carga em massa e outro jeito na tela (marcar à esquerda e setinha para a direita, arrastar) | Aba Famílias com os dois caminhos, conferência antes de aplicar, linhas do menu junto e Desfazer |
+| 4 | Revisar o site e preparar a publicação no domínio carolcomponentes.com.br | docs/PUBLICACAO-DOMINIO.md e o Worker de produção testado localmente |

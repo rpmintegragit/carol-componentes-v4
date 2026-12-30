@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Clock, Eye, EyeOff, ExternalLink, FileText,
-  FileUp, ImagePlus, Layers, LoaderCircle, MapPin, Phone, Plus, RotateCcw, Save, Search, Trash2, TriangleAlert, Type,
+  FileUp, ImagePlus, Layers, LoaderCircle, MapPin, Phone, Plus, RotateCcw, Save, Search, Shapes, Sparkles, Trash2, TriangleAlert, Type,
 } from 'lucide-react';
 import { shortName, cardImage, normalize, type Product } from '@/lib/catalog';
 import { maskPhone } from '@/lib/validation';
@@ -19,6 +19,8 @@ export type Uploaded = { url: string; preview?: string; name: string; size: numb
 export type SiteTools = {
   site: SiteSettings;
   products: Product[];
+  /** grava o catálogo de produtos (com cópia de segurança) e mostra a mensagem */
+  saveCatalog: (next: Product[], message: string) => Promise<void>;
   busy: boolean;
   view: (url: string) => string;
   upload: (file: Blob, name: string) => Promise<Uploaded>;
@@ -29,7 +31,7 @@ export type SiteTools = {
 };
 
 // ---------- peças reutilizáveis ----------
-function useDraft<T>(value: T, setDirty: (d: boolean) => void) {
+export function useDraft<T>(value: T, setDirty: (d: boolean) => void) {
   const [draft, setDraft] = useState<T>(() => structuredClone(value));
   const saved = JSON.stringify(value);
   useEffect(() => { setDraft(structuredClone(value)); }, [saved]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -51,7 +53,7 @@ export function SaveBar({ dirty, busy, onSave, onDiscard, what }: { dirty: boole
   );
 }
 
-function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
     <button type="button" role="switch" aria-checked={checked} className={`adm-toggle${checked ? ' on' : ''}`} onClick={() => onChange(!checked)}>
       <span className="adm-toggle-track"><span /></span>
@@ -60,7 +62,7 @@ function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange
   );
 }
 
-function Mover({ index, total, onMove, label }: { index: number; total: number; onMove: (to: number) => void; label: string }) {
+export function Mover({ index, total, onMove, label }: { index: number; total: number; onMove: (to: number) => void; label: string }) {
   return (
     <span className="adm-mover">
       <button type="button" aria-label={`Subir ${label}`} title="Subir" disabled={index === 0} onClick={() => onMove(index - 1)}><ArrowUp size={16} /></button>
@@ -68,9 +70,9 @@ function Mover({ index, total, onMove, label }: { index: number; total: number; 
     </span>
   );
 }
-const moveItem = <T,>(list: T[], from: number, to: number) => { const next = [...list]; const [item] = next.splice(from, 1); next.splice(to, 0, item); return next; };
+export const moveItem = <T,>(list: T[], from: number, to: number) => { const next = [...list]; const [item] = next.splice(from, 1); next.splice(to, 0, item); return next; };
 
-function FileButton({ accept, onFile, children, className, disabled }: { accept: string; onFile: (f: File) => void; children: ReactNode; className?: string; disabled?: boolean }) {
+export function FileButton({ accept, onFile, children, className, disabled }: { accept: string; onFile: (f: File) => void; children: ReactNode; className?: string; disabled?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -80,7 +82,7 @@ function FileButton({ accept, onFile, children, className, disabled }: { accept:
   );
 }
 
-function DropZone({ accept, onFile, title, hint, disabled }: { accept: string; onFile: (f: File) => void; title: string; hint: string; disabled?: boolean }) {
+export function DropZone({ accept, onFile, title, hint, disabled }: { accept: string; onFile: (f: File) => void; title: string; hint: string; disabled?: boolean }) {
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -122,7 +124,7 @@ function asPdf(file: File): Blob {
 }
 const dateTime = (t?: number) => t ? new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
 
-function Intro({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+export function Intro({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return <div className="adm-intro" aria-label={title}><span className="adm-intro-icon">{icon}</span><p>{children}</p></div>;
 }
 
@@ -562,6 +564,8 @@ export function Dashboard({ site, products, go, demo }: { site: SiteSettings; pr
   const withPdf = site.brands.filter((b) => b.pdf).length;
   const cards: { tab: string; icon: ReactNode; title: string; text: string; info: string; warn?: string }[] = [
     { tab: 'produtos', icon: <Layers size={24} />, title: 'Produtos', text: 'Incluir, editar, fotos, medidas e destaques da página inicial.', info: `${products.length} produtos no catálogo` },
+    { tab: 'familias', icon: <Shapes size={24} />, title: 'Famílias', text: 'Classificar vários produtos de uma vez, na tela ou pela planilha Excel.', info: `${new Set(products.map((p) => p.categories[0]?.name).filter(Boolean)).size} famílias` },
+    { tab: 'abertura', icon: <Sparkles size={24} />, title: 'Peças da abertura', text: 'As três peças que giram no topo da página inicial.', info: site.hero.pieces.map((p) => p.verb).join(' · '), warn: site.hero.pieces.some((p) => p.productId && !products.some((x) => x.id === p.productId)) ? 'Uma peça aponta para produto que saiu do catálogo' : undefined },
     { tab: 'linhas', icon: <Layers size={24} />, title: 'Linhas do menu', text: 'A faixa azul do topo e as peças de cada linha.', info: `${site.lines.filter((l) => l.visible).length} linhas no menu`, warn: loose ? `${loose} peças sem linha` : emptyLines ? `${emptyLines} linhas ainda sem peças` : undefined },
     { tab: 'catalogo', icon: <FileText size={24} />, title: 'Catálogo PDF', text: 'Trocar o arquivo, a capa e as páginas dos quadros.', info: `${site.catalog.pdf.name || 'catálogo'}${site.catalog.pdf.size ? ' · ' + formatBytes(site.catalog.pdf.size) : ''}` },
     { tab: 'marcas', icon: <FileText size={24} />, title: 'Marcas e catálogos', text: 'Logos do carrossel e o PDF de cada marca.', info: `${site.brands.length} marcas · ${withPdf} com catálogo PDF`, warn: site.brands.length - withPdf ? `${site.brands.length - withPdf} sem PDF` : undefined },

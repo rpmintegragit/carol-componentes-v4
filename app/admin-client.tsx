@@ -1,12 +1,14 @@
 'use client';
 import {useCallback,useEffect,useState,useRef} from 'react';
-import {Plus,LogOut,Download,Upload,Search,Save,ArrowLeft,Trash2,Check,ImagePlus,House,LockKeyhole,LayoutDashboard,Package,Layers,FileText,Phone,Type,Wrench,ExternalLink,Award,Inbox,History,RotateCcw} from 'lucide-react';
+import {Plus,LogOut,Download,Upload,Search,Save,ArrowLeft,Trash2,Check,ImagePlus,House,LockKeyhole,LayoutDashboard,Package,Layers,FileText,Phone,Type,Wrench,ExternalLink,Award,Inbox,History,RotateCcw,Sparkles,Shapes} from 'lucide-react';
 import {apiFetch,DEMO_MODE} from '@/lib/api-client';
 import {friendlyError,installPortugueseValidation} from '@/lib/friendly-error';
 import type {Product,Variant} from '@/lib/catalog';
 import {exportCatalog,importCatalog} from '@/lib/catalog-excel';
 import {defaultSettings,normalizeSettings,type SiteSettings} from '@/lib/site-settings';
 import {Dashboard,LinesEditor,CatalogEditor,BrandsEditor,ContactEditor,TextsEditor,type SiteTools,type Uploaded} from './admin-site';
+import {HeroEditor} from './admin-hero';
+import {FamiliesEditor} from './admin-families';
 import './admin.css';
 import './admin-v4.css';
 const slugify=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -16,6 +18,8 @@ type ApiData={error?:string;products:Product[];revision:number;mustChange:boolea
 const TABS=[
  {id:'inicio',label:'Início',icon:LayoutDashboard},
  {id:'produtos',label:'Produtos',icon:Package},
+ {id:'familias',label:'Famílias',icon:Shapes},
+ {id:'abertura',label:'Peças da abertura',icon:Sparkles},
  {id:'linhas',label:'Linhas do menu',icon:Layers},
  {id:'catalogo',label:'Catálogo PDF',icon:FileText},
  {id:'marcas',label:'Marcas e catálogos',icon:Award},
@@ -44,6 +48,7 @@ export default function Admin(){
  function downloadFile(content:string,name:string,type:string){const u=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
  const demoNote=' Neste site de demonstração as alterações ficam guardadas só neste navegador: abra o site aqui mesmo para ver o resultado.';
  async function save(next:Product[]){const d=await call('catalog',{method:'PUT',body:JSON.stringify({products:next,revision})});setProducts(d.products);setRevision(d.revision);setNotice(DEMO_MODE?'Alterações salvas.'+demoNote:'Catálogo publicado. As alterações já estão disponíveis para os visitantes.');}
+ async function saveCatalog(next:Product[],message:string){const d=await call('catalog',{method:'PUT',body:JSON.stringify({products:next,revision})});setProducts(d.products);setRevision(d.revision);setNotice(message+(DEMO_MODE?demoNote:''));window.scrollTo({top:0,behavior:'smooth'})}
  async function saveSite(next:SiteSettings,message:string){const d=await call('site',{method:'PUT',body:JSON.stringify({settings:next,revision:siteRevision})});setSite(normalizeSettings(d.settings,defaultSettings(products)));setSiteRevision(d.revision);setPreviews(p=>({...p,...(d.files||{})}));setDirty(false);setNotice(message+(DEMO_MODE?demoNote:''));window.scrollTo({top:0,behavior:'smooth'})}
  async function upload(file:Blob,name:string):Promise<Uploaded>{const r=await apiFetch('/api/manage/file',{method:'POST',body:file,headers:{'Content-Type':file.type,'X-File-Name':encodeURIComponent(name),Authorization:'Bearer '+token}});const d=await r.json().catch(()=>({error:'O servidor não confirmou o envio do arquivo. Tente novamente.'})) as Uploaded&{error?:string};if(!r.ok){if(r.status===401){sessionStorage.removeItem('carol-admin-token');setToken('')}throw Error(d.error||'Não foi possível enviar o arquivo.')}const preview=d.preview;if(preview)setPreviews(p=>({...p,[d.url]:preview}));return d}
  const view=(url:string)=>previews[url]||url;
@@ -72,11 +77,11 @@ export default function Admin(){
   }
   setEdit(null);
  }
- const tools:SiteTools|null=site?{site,products,busy,view,upload,save:saveSite,setDirty,siteHref:homeHref,run:action}:null;
+ const tools:SiteTools|null=site?{site,products,saveCatalog,busy,view,upload,save:saveSite,setDirty,siteHref:homeHref,run:action}:null;
  const lineName=(id:number)=>(site?.lines||[]).filter(l=>l.productIds.includes(id)).map(l=>l.name);
  const visibleProducts=products.filter(p=>(p.name+' '+p.sku+' '+p.section+' '+p.brand+' '+(p.categories[0]?.name||'')).toLowerCase().includes(query.toLowerCase())&&(!lineFilter||(lineFilter==='__none'?!lineName(p.id).length:(site?.lines.find(l=>l.id===lineFilter)?.productIds.includes(p.id)))));
  if(!ready)return <main className="admin-loading">Abrindo a área da equipe…</main>;
- if(!token)return <main className="admin-login adm-login"><a href={homeHref}>← Voltar ao site</a><form onSubmit={login}><img className="adm-login-logo" src="/images/brand/carol-symbol.png" alt="" width={52} height={60}/><p>Carol Componentes Industriais · Área da equipe</p><h1>Seu site,<br/>nas suas mãos.</h1><p>Entre para cuidar dos produtos, das linhas do menu, dos catálogos em PDF, das marcas, dos contatos e dos textos do site.</p>{DEMO_MODE&&<p className="admin-demo-note">Site de demonstração: as alterações ficam salvas somente neste navegador.</p>}<label>Usuário<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} required/></label><label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>{error&&<p role="alert" className="admin-error">{error}</p>}<button disabled={busy} className="admin-primary"><LockKeyhole size={18}/>{busy?'Entrando…':'Entrar na administração'}</button></form></main>;
+ if(!token)return <main className="admin-login adm-login"><a href={homeHref}>← Voltar ao site</a><form onSubmit={login}><img className="adm-login-logo" src="/images/brand/carol-symbol.png" alt="" width={52} height={60}/><p>Carol Componentes Industriais · Área da equipe</p><h1>Seu site,<br/>nas suas mãos.</h1><p>Entre para cuidar dos produtos e famílias, das peças da abertura, das linhas do menu, dos catálogos em PDF, das marcas, dos contatos e dos textos do site.</p>{DEMO_MODE&&<p className="admin-demo-note">Site de demonstração: as alterações ficam salvas somente neste navegador.</p>}<label>Usuário<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} required/></label><label>Senha<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>{error&&<p role="alert" className="admin-error">{error}</p>}<button disabled={busy} className="admin-primary"><LockKeyhole size={18}/>{busy?'Entrando…':'Entrar na administração'}</button></form></main>;
  if(mustChange)return <main className="admin-login adm-login"><form onSubmit={e=>{e.preventDefault();action(async()=>{if(newPassword!==confirmPassword)throw Error('As senhas precisam ser iguais.');await call('password',{method:'POST',body:JSON.stringify({password:newPassword})});setMustChange(false);setNewPassword('');setConfirmPassword('');await load()})}}><LockKeyhole size={32}/><h1>Uma senha só sua.</h1><p>Antes de começar, substitua a senha inicial. Use pelo menos 12 caracteres, com maiúscula, minúscula, número e símbolo.</p><label>Nova senha<input type="password" autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} required minLength={12}/></label><label>Repita a nova senha<input type="password" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required/></label>{error&&<p role="alert" className="admin-error">{error}</p>}<button disabled={busy} className="admin-primary">Salvar senha e continuar</button></form></main>;
  const current=TABS.find(t=>t.id===tab)!;
  return <main className="admin-shell adm4">
@@ -93,6 +98,8 @@ export default function Admin(){
     {notice&&<div role="status" className="admin-notice"><Check size={18}/><span>{notice}</span>{tab!=='produtos'&&<a href={homeHref} target="_blank" rel="noreferrer">Ver no site <ExternalLink size={14}/></a>}</div>}
     {!site||!tools?<p className="adm-loading-inline">Carregando as informações do site…</p>:<>
     {tab==='inicio'&&<Dashboard site={site} products={products} go={go} demo={DEMO_MODE}/>}
+    {tab==='familias'&&<FamiliesEditor {...tools}/>}
+    {tab==='abertura'&&<HeroEditor {...tools}/>}
     {tab==='linhas'&&<LinesEditor {...tools}/>}
     {tab==='catalogo'&&<CatalogEditor {...tools}/>}
     {tab==='marcas'&&<BrandsEditor {...tools}/>}

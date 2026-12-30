@@ -51,3 +51,6 @@ next-env.d.ts
 *.tsbuildinfo
 
 /dist-pages/
+/dist-producao/
+# segredos locais do wrangler dev (nunca no Git)
+.dev.vars*

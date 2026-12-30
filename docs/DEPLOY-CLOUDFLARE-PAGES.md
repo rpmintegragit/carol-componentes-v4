@@ -1,3 +1,5 @@
+> **V4 (30/12/2026): para publicar no domínio carolcomponentes.com.br siga [docs/PUBLICACAO-DOMINIO.md](PUBLICACAO-DOMINIO.md).** O texto abaixo é da V2 e fica como histórico.
+
 # Deploy no Cloudflare Pages (plano grátis) + domínio próprio
 
 Caminho preparado em 12/11/2026 para a evolução profissional do site. O GitHub

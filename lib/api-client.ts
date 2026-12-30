@@ -1,6 +1,7 @@
 // Public API origin; credentials are stored only by the server.
 const env=import.meta.env as unknown as Record<string,string>;
-export const API_ORIGIN=env.VITE_CAROL_API_ORIGIN||'https://carol-componentes-v2.safc-conceicao87.chatgpt.site';
+// "self": site e API no mesmo endereço (Worker de produção no domínio da Carol, worker/producao.ts).
+export const API_ORIGIN=env.VITE_CAROL_API_ORIGIN==='self'?(typeof location!=='undefined'?location.origin:''):env.VITE_CAROL_API_ORIGIN||'https://carol-componentes-v2.safc-conceicao87.chatgpt.site';
 // GitHub Pages (build estático) sem servidor próprio configurado: as rotas
 // /api/* rodam no navegador (lib/static-backend.ts). Para usar um Worker real,
 // publique o Pages com VITE_CAROL_API_ORIGIN apontando para ele.
@@ -15,7 +16,9 @@ export async function apiFetch(path:string,init:RequestInit={}){
   // must never rewrite the prefix used to recognize API payloads.
   const prefixes=['images','downloads','videos'];
   const deploy=/^\/carol-componentes(?:-v\d+)?\/(?=(?:images|downloads|videos)\/)/;
-  const asset=(v:string)=>{const canonical=v.replace(deploy,'/');return prefixes.some(folder=>canonical.startsWith('/'+folder+'/'))?base+canonical.slice(1):canonical};
+  // Arquivos guardados no servidor (/api/media/...) ficam com endereço relativo; se a API estiver em outro endereço, aponta para ela.
+  const media=(v:string)=>v.startsWith('/api/media/')&&API_ORIGIN&&typeof location!=='undefined'&&new URL(API_ORIGIN).origin!==location.origin?new URL(v,API_ORIGIN).href:v;
+  const asset=(v:string)=>{const canonical=v.replace(deploy,'/');return prefixes.some(folder=>canonical.startsWith('/'+folder+'/'))?base+canonical.slice(1):media(canonical)};
   const fix=(v:unknown):unknown=>typeof v==='string'?(v.includes('<')?v.replace(/(src=["'])(\/(?:carol-componentes(?:-v\d+)?\/)?(?:images|downloads|videos)\/[^"']+)(["'])/g,(_,a,url,z)=>a+asset(url)+z):asset(v)):Array.isArray(v)?v.map(fix):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
   return Response.json(fix(data),{status:r.status,headers:r.headers});
  }

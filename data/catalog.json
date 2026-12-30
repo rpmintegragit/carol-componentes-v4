@@ -1221,12 +1221,12 @@
     },
     {
       "id": 200076,
-      "slug": "carolfix-aneis-retencao-para-eixos-din-471",
+      "slug": "aneis-retencao-para-eixos-din-471",
       "name": "Anéis de Retenção para Eixos DIN 471",
       "sku": "DIN 471",
       "brand": "Seeger-Orbis",
       "supplier": "Seeger-Orbis",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=16",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=16",
       "type": "product",
       "summary": "Anéis elásticos de retenção externa para eixos cilíndricos padronizados DIN 471.",
       "description": "<p>Anéis elásticos em aço mola para fixação axial externa de componentes sobre eixos usinados com canaleta.</p>",
@@ -1237,9 +1237,9 @@
           "slug": "aneis-de-retencao"
         }
       ],
-      "image": "/images/products/carolfix/aneis-retencao-para-eixos-din-471/pagina-16.png",
+      "image": "/images/products/carol-componentes/aneis-retencao-para-eixos-din-471/pagina-16.png",
       "images": [
-        "/images/products/carolfix/aneis-retencao-para-eixos-din-471/pagina-16.png"
+        "/images/products/carol-componentes/aneis-retencao-para-eixos-din-471/pagina-16.png"
       ],
       "attributes": [
         {
@@ -1248,7 +1248,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 16"
+          "value": "Catálogo Técnico Carol Componentes, Página 16"
         }
       ],
       "weight": "",
@@ -8593,7 +8593,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 16)",
+          "title": "Catálogo Técnico Carol Componentes (Página 16)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=16",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -9268,7 +9268,7 @@
               "1,5"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 16 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 16 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -9276,12 +9276,12 @@
     },
     {
       "id": 200077,
-      "slug": "carolfix-aneis-retencao-para-furos-din-472",
+      "slug": "aneis-retencao-para-furos-din-472",
       "name": "Anéis de Retenção para Furos DIN 472",
       "sku": "DIN 472",
       "brand": "Seeger-Orbis",
       "supplier": "Seeger-Orbis",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=17",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=17",
       "type": "product",
       "summary": "Anéis elásticos de retenção interna para alojamentos cilíndricos padronizados DIN 472.",
       "description": "<p>Anéis elásticos em aço mola para travamento interno em orifícios e caixas de mancais conforme DIN 472.</p>",
@@ -9292,9 +9292,9 @@
           "slug": "aneis-de-retencao"
         }
       ],
-      "image": "/images/products/carolfix/aneis-retencao-para-furos-din-472/pagina-17.png",
+      "image": "/images/products/carol-componentes/aneis-retencao-para-furos-din-472/pagina-17.png",
       "images": [
-        "/images/products/carolfix/aneis-retencao-para-furos-din-472/pagina-17.png"
+        "/images/products/carol-componentes/aneis-retencao-para-furos-din-472/pagina-17.png"
       ],
       "attributes": [
         {
@@ -9303,7 +9303,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 17"
+          "value": "Catálogo Técnico Carol Componentes, Página 17"
         }
       ],
       "weight": "",
@@ -16882,7 +16882,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 17)",
+          "title": "Catálogo Técnico Carol Componentes (Página 17)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=17",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -17608,7 +17608,7 @@
               "1,25"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 17 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 17 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -17616,12 +17616,12 @@
     },
     {
       "id": 200078,
-      "slug": "carolfix-aneis-retencao-din-6799",
+      "slug": "aneis-retencao-din-6799",
       "name": "Anéis de Retenção Rápida DIN 6799",
       "sku": "DIN 6799",
       "brand": "Seeger-Orbis",
       "supplier": "Seeger-Orbis",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=18",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=18",
       "type": "product",
       "summary": "Anéis de retenção tipo ferradura para eixos de diâmetro reduzido conforme norma DIN 6799.",
       "description": "<p>Anéis de travamento radial rápido série DIN 6799 para montagem por pressão em eixos sem necessidade de alicate especial.</p>",
@@ -17632,9 +17632,9 @@
           "slug": "aneis-de-retencao"
         }
       ],
-      "image": "/images/products/carolfix/aneis-retencao-din-6799/pagina-18.png",
+      "image": "/images/products/carol-componentes/aneis-retencao-din-6799/pagina-18.png",
       "images": [
-        "/images/products/carolfix/aneis-retencao-din-6799/pagina-18.png"
+        "/images/products/carol-componentes/aneis-retencao-din-6799/pagina-18.png"
       ],
       "attributes": [
         {
@@ -17643,7 +17643,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 18"
+          "value": "Catálogo Técnico Carol Componentes, Página 18"
         }
       ],
       "weight": "",
@@ -22108,7 +22108,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 18)",
+          "title": "Catálogo Técnico Carol Componentes (Página 18)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=18",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -22856,7 +22856,7 @@
               "0,3"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 18 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 18 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -22864,14 +22864,14 @@
     },
     {
       "id": 203016,
-      "slug": "carolfix-anel-retencao-eixo-liso",
+      "slug": "anel-retencao-eixo-liso",
       "name": "Anel de Retenção para Eixo Liso",
       "sku": "Série 525",
       "brand": "Seeger-Orbis",
       "supplier": "Seeger-Orbis",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf",
       "type": "product",
-      "summary": "Anel de retenção para eixo liso; 24 referências dimensionais no catálogo técnico Carolfix, página 18.",
+      "summary": "Anel de retenção para eixo liso; 24 referências dimensionais no catálogo técnico Carol Componentes, página 18.",
       "description": "<p>Série especial com dimensões d1, e, d3, d4, número de dentes, X e capacidade axial informadas na página 18 do catálogo.</p>",
       "categories": [
         {
@@ -22880,14 +22880,14 @@
           "slug": "aneis-de-retencao"
         }
       ],
-      "image": "/images/products/carolfix/anel-retencao-eixo-liso/visual-pagina-18.png",
+      "image": "/images/products/carol-componentes/anel-retencao-eixo-liso/visual-pagina-18.png",
       "images": [
-        "/images/products/carolfix/anel-retencao-eixo-liso/visual-pagina-18.png"
+        "/images/products/carol-componentes/anel-retencao-eixo-liso/visual-pagina-18.png"
       ],
       "attributes": [
         {
           "name": "Origem",
-          "value": "Catálogo Carolfix, edição histórica, página 18"
+          "value": "Catálogo Carol Componentes, edição histórica, página 18"
         },
         {
           "name": "Pendência de validação",
@@ -23812,9 +23812,9 @@
       ],
       "documents": [
         {
-          "title": "Catálogo técnico Carolfix, página 18",
+          "title": "Catálogo técnico Carol Componentes, página 18",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=18",
-          "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf",
+          "sourceUrl": "/downloads/catalogo-carol-componentes.pdf",
           "kind": "pdf"
         }
       ],
@@ -24082,12 +24082,12 @@
     },
     {
       "id": 200080,
-      "slug": "carolfix-arruelas-onduladas-din-137",
+      "slug": "arruelas-onduladas-din-137",
       "name": "Arruelas Elásticas Abauldadas e Onduladas DIN 137",
       "sku": "DIN 137 A/B",
       "brand": "Padrão DIN",
       "supplier": "Padrão DIN",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=20",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=20",
       "type": "product",
       "summary": "Arruelas mola tipo abaulada (137A) e ondulada (137B) para pré-carga e absorção de vibrações em montagens parafusadas.",
       "description": "<p>Arruelas elásticas perfiladas conforme DIN 137 para compensação de dilatação térmica e amortecimento axial.</p>",
@@ -24098,9 +24098,9 @@
           "slug": "porcas-e-arruelas-din"
         }
       ],
-      "image": "/images/products/carolfix/arruelas-onduladas-din-137/pagina-20.png",
+      "image": "/images/products/carol-componentes/arruelas-onduladas-din-137/pagina-20.png",
       "images": [
-        "/images/products/carolfix/arruelas-onduladas-din-137/pagina-20.png"
+        "/images/products/carol-componentes/arruelas-onduladas-din-137/pagina-20.png"
       ],
       "attributes": [
         {
@@ -24109,7 +24109,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 20"
+          "value": "Catálogo Técnico Carol Componentes, Página 20"
         }
       ],
       "weight": "",
@@ -26214,7 +26214,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 20)",
+          "title": "Catálogo Técnico Carol Componentes (Página 20)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=20",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -26830,7 +26830,7 @@
               "7312"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 20 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 20 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -80628,12 +80628,12 @@
     },
     {
       "id": 200073,
-      "slug": "carolfix-mancais-uct200",
+      "slug": "mancais-uct200",
       "name": "Mancais Esticadores UCT 200",
       "sku": "UCT 200",
       "brand": "HCH",
       "supplier": "HCH",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=11",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=11",
       "type": "product",
       "summary": "Mancais esticadores tipo T série UCT 200 para tensionamento e alinhamento de guias e correias.",
       "description": "<p>Mancal tensor série UCT 200 para eixos industriais, com ranhuras laterais para guia em trilho esticador.</p>",
@@ -80644,9 +80644,9 @@
           "slug": "mancais-industriais"
         }
       ],
-      "image": "/images/products/carolfix/mancais-uct200/pagina-11.png",
+      "image": "/images/products/carol-componentes/mancais-uct200/pagina-11.png",
       "images": [
-        "/images/products/carolfix/mancais-uct200/pagina-11.png"
+        "/images/products/carol-componentes/mancais-uct200/pagina-11.png"
       ],
       "attributes": [
         {
@@ -80655,7 +80655,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 11"
+          "value": "Catálogo Técnico Carol Componentes, Página 11"
         }
       ],
       "weight": "",
@@ -82916,7 +82916,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 11)",
+          "title": "Catálogo Técnico Carol Componentes (Página 11)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=11",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -83562,7 +83562,7 @@
               "71500"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 11 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 11 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -83570,12 +83570,12 @@
     },
     {
       "id": 200074,
-      "slug": "carolfix-mancais-ucfl200",
+      "slug": "mancais-ucfl200",
       "name": "Mancais Flange Oval UCFL 200",
       "sku": "UCFL 200",
       "brand": "HCH",
       "supplier": "HCH",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=12",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=12",
       "type": "product",
       "summary": "Mancais de flange oval com dois furos de fixação série UCFL 200.",
       "description": "<p>Mancal flangeado de 2 furos série UCFL 200 para sustentação de eixos rotativos em paredes estruturais.</p>",
@@ -83586,9 +83586,9 @@
           "slug": "mancais-industriais"
         }
       ],
-      "image": "/images/products/carolfix/mancais-ucfl200/pagina-12.png",
+      "image": "/images/products/carol-componentes/mancais-ucfl200/pagina-12.png",
       "images": [
-        "/images/products/carolfix/mancais-ucfl200/pagina-12.png"
+        "/images/products/carol-componentes/mancais-ucfl200/pagina-12.png"
       ],
       "attributes": [
         {
@@ -83597,7 +83597,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 12"
+          "value": "Catálogo Técnico Carol Componentes, Página 12"
         }
       ],
       "weight": "",
@@ -85774,7 +85774,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 12)",
+          "title": "Catálogo Técnico Carol Componentes (Página 12)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=12",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -86392,7 +86392,7 @@
               "40000"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 12 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 12 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -86400,12 +86400,12 @@
     },
     {
       "id": 200072,
-      "slug": "carolfix-mancais-ucpa200",
+      "slug": "mancais-ucpa200",
       "name": "Mancais Pedestal Roscado UCPA 200",
       "sku": "UCPA 200",
       "brand": "HCH",
       "supplier": "HCH",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=10",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=10",
       "type": "product",
       "summary": "Mancais de ferro fundido tipo pedestal com base roscada série UCPA 200 para eixos de 12 a 50 mm.",
       "description": "<p>Conjunto mancal e rolamento auto-compensador série UCPA 200 com fixação inferior roscada para montagens compactas.</p>",
@@ -86416,9 +86416,9 @@
           "slug": "mancais-industriais"
         }
       ],
-      "image": "/images/products/carolfix/mancais-ucpa200/pagina-10.png",
+      "image": "/images/products/carol-componentes/mancais-ucpa200/pagina-10.png",
       "images": [
-        "/images/products/carolfix/mancais-ucpa200/pagina-10.png"
+        "/images/products/carol-componentes/mancais-ucpa200/pagina-10.png"
       ],
       "attributes": [
         {
@@ -86427,7 +86427,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 10"
+          "value": "Catálogo Técnico Carol Componentes, Página 10"
         }
       ],
       "weight": "",
@@ -88482,7 +88482,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 10)",
+          "title": "Catálogo Técnico Carol Componentes (Página 10)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=10",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -89038,7 +89038,7 @@
               "71500"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 10 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 10 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -89629,12 +89629,12 @@
     },
     {
       "id": 200079,
-      "slug": "carolfix-molas-prato-din-2093",
+      "slug": "molas-prato-din-2093",
       "name": "Molas Prato DIN 2093 Série A",
       "sku": "DIN 2093",
       "brand": "Seeger-Orbis",
       "supplier": "Seeger-Orbis",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=19",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=19",
       "type": "product",
       "summary": "Arruelas cônicas elásticas de alta carga para matrizes, fixações mecânicas e amortecimento axial.",
       "description": "<p>Molas prato DIN 2093 em aço especial para geração de altas cargas elásticas em espaços axiais reduzidos.</p>",
@@ -89645,9 +89645,9 @@
           "slug": "molas-prato"
         }
       ],
-      "image": "/images/products/carolfix/molas-prato-din-2093/pagina-19.png",
+      "image": "/images/products/carol-componentes/molas-prato-din-2093/pagina-19.png",
       "images": [
-        "/images/products/carolfix/molas-prato-din-2093/pagina-19.png"
+        "/images/products/carol-componentes/molas-prato-din-2093/pagina-19.png"
       ],
       "attributes": [
         {
@@ -89656,7 +89656,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 19"
+          "value": "Catálogo Técnico Carol Componentes, Página 19"
         }
       ],
       "weight": "",
@@ -91637,7 +91637,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 19)",
+          "title": "Catálogo Técnico Carol Componentes (Página 19)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=19",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -92108,7 +92108,7 @@
               "1330"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 19 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 19 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -93832,12 +93832,12 @@
     },
     {
       "id": 200085,
-      "slug": "carolfix-parafusos-olhal-din-580-582",
+      "slug": "parafusos-olhal-din-580-582",
       "name": "Parafusos e Porcas Olhal DIN 580 / DIN 582",
       "sku": "DIN 580 / DIN 582",
       "brand": "Padrão DIN",
       "supplier": "Padrão DIN",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=27",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=27",
       "type": "product",
       "summary": "Elementos forjados para içamento e elevação de cargas com rosca métrica padrão DIN 580 (macho) e DIN 582 (fêmea).",
       "description": "<p>Olhais de suspensão e ancoragem forjados em aço carbono com certificação dimensional DIN 580 e DIN 582.</p>",
@@ -93848,9 +93848,9 @@
           "slug": "olhais-de-suspensao-din"
         }
       ],
-      "image": "/images/products/carolfix/parafusos-olhal-din-580-582/pagina-27.png",
+      "image": "/images/products/carol-componentes/parafusos-olhal-din-580-582/pagina-27.png",
       "images": [
-        "/images/products/carolfix/parafusos-olhal-din-580-582/pagina-27.png"
+        "/images/products/carol-componentes/parafusos-olhal-din-580-582/pagina-27.png"
       ],
       "attributes": [
         {
@@ -93859,7 +93859,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 27"
+          "value": "Catálogo Técnico Carol Componentes, Página 27"
         }
       ],
       "weight": "",
@@ -94670,7 +94670,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 27)",
+          "title": "Catálogo Técnico Carol Componentes (Página 27)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=27",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -94938,7 +94938,7 @@
               "1 1 / / 1 1 6 6 ” ” - - 1 1 ” ” 1 1 / / 1 1 6 6 ” ” - - 1 1 ” ”"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 27 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 27 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -95078,12 +95078,12 @@
     },
     {
       "id": 200082,
-      "slug": "carolfix-pinos-cilindricos-din-7",
+      "slug": "pinos-cilindricos-din-7",
       "name": "Pinos Cilíndricos Retificados DIN 7",
       "sku": "DIN 7 / ISO 2338",
       "brand": "Padrão DIN",
       "supplier": "Padrão DIN",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=23",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=23",
       "type": "product",
       "summary": "Pinos guia cilíndricos com tolerância m6 para posicionamento preciso de placas e matrizes.",
       "description": "<p>Pinos de centragem e guia usinados e retificados em aço carbono conforme norma DIN 7 / ISO 2338.</p>",
@@ -95094,9 +95094,9 @@
           "slug": "pinos-e-puncoes-din"
         }
       ],
-      "image": "/images/products/carolfix/pinos-cilindricos-din-7/pagina-23.png",
+      "image": "/images/products/carol-componentes/pinos-cilindricos-din-7/pagina-23.png",
       "images": [
-        "/images/products/carolfix/pinos-cilindricos-din-7/pagina-23.png"
+        "/images/products/carol-componentes/pinos-cilindricos-din-7/pagina-23.png"
       ],
       "attributes": [
         {
@@ -95105,7 +95105,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 23"
+          "value": "Catálogo Técnico Carol Componentes, Página 23"
         }
       ],
       "weight": "",
@@ -95912,7 +95912,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 23)",
+          "title": "Catálogo Técnico Carol Componentes (Página 23)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=23",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -96147,7 +96147,7 @@
               "2,7"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 23 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 23 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -96155,12 +96155,12 @@
     },
     {
       "id": 200081,
-      "slug": "carolfix-pinos-elasticos-pesados-din-1481",
+      "slug": "pinos-elasticos-pesados-din-1481",
       "name": "Pinos Elásticos Tubulares Pesados DIN 1481",
       "sku": "DIN 1481 / ISO 8752",
       "brand": "Padrão DIN",
       "supplier": "Padrão DIN",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=22",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=22",
       "type": "product",
       "summary": "Pinos elásticos tubulares longitudinais em aço mola para travamento de elementos de máquinas.",
       "description": "<p>Pinos de fixação elásticos padrão pesado conforme norma DIN 1481 (ISO 8752), temperados e revenidos.</p>",
@@ -96171,9 +96171,9 @@
           "slug": "pinos-e-puncoes-din"
         }
       ],
-      "image": "/images/products/carolfix/pinos-elasticos-pesados-din-1481/pagina-22.png",
+      "image": "/images/products/carol-componentes/pinos-elasticos-pesados-din-1481/pagina-22.png",
       "images": [
-        "/images/products/carolfix/pinos-elasticos-pesados-din-1481/pagina-22.png"
+        "/images/products/carol-componentes/pinos-elasticos-pesados-din-1481/pagina-22.png"
       ],
       "attributes": [
         {
@@ -96182,7 +96182,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 22"
+          "value": "Catálogo Técnico Carol Componentes, Página 22"
         }
       ],
       "weight": "",
@@ -96907,7 +96907,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 22)",
+          "title": "Catálogo Técnico Carol Componentes (Página 22)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=22",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -97633,7 +97633,7 @@
               ""
             ]
           ],
-          "note": "Dados extraídos diretamente da página 22 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 22 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -97641,12 +97641,12 @@
     },
     {
       "id": 200083,
-      "slug": "carolfix-pinos-extratores-din-1530",
+      "slug": "pinos-extratores-din-1530",
       "name": "Pinos Extratores para Moldes DIN 1530 Tipo A",
       "sku": "DIN 1530 A",
       "brand": "Padrão DIN",
       "supplier": "Padrão DIN",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=25",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=25",
       "type": "product",
       "summary": "Pinos extratores retificados de cabeça cônica/cilíndrica para matrizes e moldes de injeção.",
       "description": "<p>Extratores endurecidos e retificados para ferramentas de estampagem e injeção plástica conforme DIN 1530 A.</p>",
@@ -97657,9 +97657,9 @@
           "slug": "pinos-e-puncoes-din"
         }
       ],
-      "image": "/images/products/carolfix/pinos-extratores-din-1530/pagina-25.png",
+      "image": "/images/products/carol-componentes/pinos-extratores-din-1530/pagina-25.png",
       "images": [
-        "/images/products/carolfix/pinos-extratores-din-1530/pagina-25.png"
+        "/images/products/carol-componentes/pinos-extratores-din-1530/pagina-25.png"
       ],
       "attributes": [
         {
@@ -97668,7 +97668,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 25"
+          "value": "Catálogo Técnico Carol Componentes, Página 25"
         }
       ],
       "weight": "",
@@ -98207,7 +98207,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 25)",
+          "title": "Catálogo Técnico Carol Componentes (Página 25)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=25",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -98706,7 +98706,7 @@
               ""
             ]
           ],
-          "note": "Dados extraídos diretamente da página 25 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 25 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -101968,12 +101968,12 @@
     },
     {
       "id": 200075,
-      "slug": "carolfix-porcas-km-arruelas-mb",
+      "slug": "porcas-km-arruelas-mb",
       "name": "Porcas de Fixação KM e Arruelas de Trava MB",
       "sku": "DIN 981 / DIN 5406",
       "brand": "Padrão DIN",
       "supplier": "Padrão DIN",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=15",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=15",
       "type": "product",
       "summary": "Porcas cilíndricas ranhuradas DIN 981 (KM) e arruelas de segurança dentadas DIN 5406 (MB).",
       "description": "<p>Elementos de travamento para rolamentos e buchas em eixos industriais, atendendo às normas DIN 981 e DIN 5406.</p>",
@@ -101984,9 +101984,9 @@
           "slug": "porcas-e-arruelas-din"
         }
       ],
-      "image": "/images/products/carolfix/porcas-km-arruelas-mb/pagina-15.png",
+      "image": "/images/products/carol-componentes/porcas-km-arruelas-mb/pagina-15.png",
       "images": [
-        "/images/products/carolfix/porcas-km-arruelas-mb/pagina-15.png"
+        "/images/products/carol-componentes/porcas-km-arruelas-mb/pagina-15.png"
       ],
       "attributes": [
         {
@@ -101995,7 +101995,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 15"
+          "value": "Catálogo Técnico Carol Componentes, Página 15"
         }
       ],
       "weight": "",
@@ -104892,7 +104892,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 15)",
+          "title": "Catálogo Técnico Carol Componentes (Página 15)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=15",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -105414,7 +105414,7 @@
               "7"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 15 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 15 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -105781,12 +105781,12 @@
     },
     {
       "id": 200084,
-      "slug": "carolfix-puncoes-cabeca-conica-din-9861",
+      "slug": "puncoes-cabeca-conica-din-9861",
       "name": "Punções de Corte com Cabeça Cônica DIN 9861",
       "sku": "DIN 9861 D",
       "brand": "Padrão DIN",
       "supplier": "Padrão DIN",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=26",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=26",
       "type": "product",
       "summary": "Punções em aço rápido / ferramenta tipo D para furação e estampagem em matrizes industriais.",
       "description": "<p>Punções retificados de alta dureza para ferramentas industriais conforme norma DIN 9861 Tipo D.</p>",
@@ -105797,9 +105797,9 @@
           "slug": "pinos-e-puncoes-din"
         }
       ],
-      "image": "/images/products/carolfix/puncoes-cabeca-conica-din-9861/pagina-26.png",
+      "image": "/images/products/carol-componentes/puncoes-cabeca-conica-din-9861/pagina-26.png",
       "images": [
-        "/images/products/carolfix/puncoes-cabeca-conica-din-9861/pagina-26.png"
+        "/images/products/carol-componentes/puncoes-cabeca-conica-din-9861/pagina-26.png"
       ],
       "attributes": [
         {
@@ -105808,7 +105808,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 26"
+          "value": "Catálogo Técnico Carol Componentes, Página 26"
         }
       ],
       "weight": "",
@@ -109355,7 +109355,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 26)",
+          "title": "Catálogo Técnico Carol Componentes (Página 26)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=26",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -109928,7 +109928,7 @@
               "√"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 26 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 26 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,
@@ -110195,12 +110195,12 @@
     },
     {
       "id": 200071,
-      "slug": "carolfix-rolamentos-esfera-rigida",
+      "slug": "rolamentos-esfera-rigida",
       "name": "Rolamentos de Esfera Rígida",
       "sku": "Série 6000 / 6200 / 6300",
       "brand": "HCH",
       "supplier": "HCH",
-      "sourceUrl": "https://carolfix.com.br/wp-content/uploads/2021/03/Catalogo-Carolfix-1.pdf#page=7",
+      "sourceUrl": "/downloads/catalogo-carol-componentes.pdf#page=7",
       "type": "product",
       "summary": "Rolamentos radiais de esferas de precisão, blindagem Z ou 2RS, para uso diário e industrial.",
       "description": "<p>Rolamentos de esfera rígida de precisão conforme normas industriais DIN/ISO, com opções de blindagem Z ou vedação 2RS.</p>",
@@ -110211,9 +110211,9 @@
           "slug": "rolamentos-de-esferas"
         }
       ],
-      "image": "/images/products/carolfix/rolamentos-esfera-rigida/pagina-07.png",
+      "image": "/images/products/carol-componentes/rolamentos-esfera-rigida/pagina-07.png",
       "images": [
-        "/images/products/carolfix/rolamentos-esfera-rigida/pagina-07.png"
+        "/images/products/carol-componentes/rolamentos-esfera-rigida/pagina-07.png"
       ],
       "attributes": [
         {
@@ -110222,7 +110222,7 @@
         },
         {
           "name": "Fonte documental",
-          "value": "Catálogo Técnico Carolfix, Página 7"
+          "value": "Catálogo Técnico Carol Componentes, Página 7"
         }
       ],
       "weight": "",
@@ -113091,7 +113091,7 @@
       ],
       "documents": [
         {
-          "title": "Catálogo Técnico Carolfix (Página 7)",
+          "title": "Catálogo Técnico Carol Componentes (Página 7)",
           "url": "/downloads/catalogo-carol-componentes.pdf#page=7",
           "kind": "pdf",
           "note": "Referência técnica oficial extraída do catálogo histórico de 60 páginas."
@@ -113409,7 +113409,7 @@
               "9"
             ]
           ],
-          "note": "Dados extraídos diretamente da página 7 do catálogo técnico Carolfix."
+          "note": "Dados extraídos diretamente da página 7 do catálogo técnico Carol Componentes."
         }
       ],
       "homepage": false,

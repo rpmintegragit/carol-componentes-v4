@@ -1,6 +1,6 @@
 {
   "name": "carol-componentes-v4",
-  "version": "4.2.1",
+  "version": "4.3.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -14,7 +14,13 @@
     "db:generate": "drizzle-kit generate",
     "build:pages": "node scripts/build-pages.mjs",
     "dev:pages": "vite --config vite.pages.config.ts",
-    "preview:pages": "node scripts/preview-pages.mjs"
+    "preview:pages": "node scripts/preview-pages.mjs",
+    "build:producao": "node scripts/build-producao.mjs",
+    "dev:producao": "wrangler dev -c wrangler.producao.jsonc --local --persist-to .wrangler/producao --ip 127.0.0.1 --port 8788",
+    "db:producao:local": "wrangler d1 migrations apply carol-componentes --local -c wrangler.producao.jsonc --persist-to .wrangler/producao",
+    "db:producao": "wrangler d1 migrations apply carol-componentes --remote -c wrangler.producao.jsonc",
+    "deploy:producao": "npm run build:producao && wrangler deploy -c wrangler.producao.jsonc",
+    "marca:conferir": "node scripts/clean-old-brand.mjs --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

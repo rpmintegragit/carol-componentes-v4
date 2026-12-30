@@ -7,6 +7,7 @@
 import type {Product} from './catalog';
 import {contactHtml,lookupCompany,type Contact} from './company';
 import {defaultSettings,sanitizeSettings,type SiteSettings} from './site-settings';
+import {cleanList} from './brand';
 
 const NAMESPACE='carol-demo:'+(import.meta.env.BASE_URL||'/');
 const DEMO_USER='admin';
@@ -110,10 +111,11 @@ async function manage(route:string,search:URLSearchParams,init:RequestInit){
    const {products,revision}=body() as {products?:Product[];revision?:number};
    const current=await catalog();
    if(revision!==current.revision)return fail('O catálogo foi alterado em outra aba. Clique em Atualizar lista e refaça a alteração.',409);
-   const problem=validate(products||[]);if(problem)return fail(problem);
+   const clean=cleanList(products||[]);// marca única: o nome antigo nunca é gravado (lib/brand.ts)
+   const problem=validate(clean);if(problem)return fail(problem);
    const backups=(await get<Backup[]>('backups'))||[];
    await put('backups',[{id:crypto.randomUUID(),payload:JSON.stringify(current),created:Date.now()},...backups].slice(0,MAX_BACKUPS));
-   const next={products:products!,revision:current.revision+1};
+   const next={products:clean,revision:current.revision+1};
    await put('catalog',next);
    announce('catalog');
    return json(next);

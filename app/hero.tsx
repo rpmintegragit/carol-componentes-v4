@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import {
   Search,
   ArrowUpRight,
@@ -11,7 +11,7 @@ import {
 import { Pic } from "./pic";
 import { searchProducts } from "@/lib/search";
 import { shortName, type Product } from "@/lib/catalog";
-import { titleLines } from "@/lib/site-settings";
+import { titleLines, defaultHeroPieces, type HeroPiece } from "@/lib/site-settings";
 
 /*
   Hero da V4 no visual da referência das gestoras (29/12/2026): fundo azul-marinho,
@@ -20,48 +20,8 @@ import { titleLines } from "@/lib/site-settings";
   vem para o centro em espiral, a do centro sai para baixo e a de baixo sobe pelo
   arco laranja. Todo o movimento usa transform, opacity e variáveis CSS (app/hero.css).
 */
-type Piece = {
-  slug: string;
-  verb: string;
-  line: string;
-  img: string;
-  /** escala da foto no centro e em volta do anel (cada foto tem um enquadramento) */
-  main: number;
-  sat: number;
-  /** área clicável da peça dentro do quadro da foto (inset CSS) */
-  hit: string;
-};
-
-// Ordem inicial igual à referência: Flexionar no centro, Nivelar no alto, Amortecer embaixo.
-const TRIO: Piece[] = [
-  {
-    slug: "vibra-stop-flex-com-2-chapas",
-    verb: "Flexionar",
-    line: "Molas e suportes para absorção de vibrações",
-    img: "/images/hero/flex-com-2-chapas.webp",
-    main: 1,
-    sat: 0.31,
-    hit: "24% 22%",
-  },
-  {
-    slug: "merkbak-pna-pe-nivelador-articulado",
-    verb: "Nivelar",
-    line: "Base articulada firme em qualquer piso",
-    img: "/images/hero/pna-pe-nivelador.webp",
-    main: 0.66,
-    sat: 0.25,
-    hit: "8% 30%",
-  },
-  {
-    slug: "vibra-stop-tradicional-com-chapa",
-    verb: "Amortecer",
-    line: "Absorve vibração e impacto da operação",
-    img: "/images/hero/tradicional-com-chapa.webp",
-    main: 0.9,
-    sat: 0.34,
-    hit: "24% 15% 18% 25%",
-  },
-];
+// As três peças vêm das configurações do site (aba "Peças da abertura" do /admin).
+// Sem configuração salva, valem as três originais (lib/site-settings.ts DEFAULT_HERO).
 
 // Ângulo de cada posição em volta do anel (graus, sentido horário a partir das 3 horas).
 // Posição 0 = centro, 1 = alto à direita, 2 = embaixo à esquerda.
@@ -122,6 +82,7 @@ const SPARKS = [
 
 export function HeroV4({
   products,
+  pieces,
   title,
   text,
   catalogPdf,
@@ -131,6 +92,7 @@ export function HeroV4({
   onBrowse,
 }: {
   products: Product[];
+  pieces: HeroPiece[];
   title: string;
   text: string;
   catalogPdf: string;
@@ -143,21 +105,8 @@ export function HeroV4({
     search = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false),
     [index, setIndex] = useState(-1);
-  const trio = TRIO.map((s) => ({
-    ...s,
-    p: products.find((p) => p.slug === s.slug),
-  })).filter((x): x is Piece & { p: Product } => !!x.p);
-  const complete = trio.length === 3;
-  const [orbit, setOrbit] = useState({ active: 0, angles: START_ANGLES });
-  const paused = useRef(false),
-    visible = useRef(true),
+  const visible = useRef(true),
     [still, setStill] = useState(false);
-  const go = (to: number) =>
-    setOrbit((o) =>
-      o.active === to
-        ? o
-        : { active: to, angles: nextAngles(o.angles, o.active, to) },
-    );
   const results = searchProducts(query).slice(0, 5);
 
   // Movimento reduzido: sem troca automática, sem parallax.
@@ -169,23 +118,6 @@ export function HeroV4({
     return () => m.removeEventListener("change", sync);
   }, []);
 
-  // Troca automática das peças (para com o mouse em cima, foco, aba oculta ou hero fora da tela).
-  useEffect(() => {
-    if (!complete || still) return;
-    let t = 0;
-    const tick = () => {
-      if (paused.current || document.hidden || !visible.current) {
-        t = window.setTimeout(tick, 1200);
-        return;
-      }
-      setOrbit((o) => {
-        const to = (o.active + 1) % 3;
-        return { active: to, angles: nextAngles(o.angles, o.active, to) };
-      });
-    };
-    t = window.setTimeout(tick, ROTATE_MS);
-    return () => clearTimeout(t);
-  }, [orbit.active, complete, still]);
 
   // Animações paradas quando o hero sai da tela (economiza bateria e deixa a rolagem leve).
   useEffect(() => {
@@ -291,9 +223,6 @@ export function HeroV4({
     onProduct(p);
   };
   const lines = titleLines(title);
-  const current = complete ? trio[orbit.active] : null;
-  const occupant = (slot: number) =>
-    trio[(orbit.active + slot) % 3];
 
   return (
     <section
@@ -508,118 +437,14 @@ export function HeroV4({
           </p>
         </div>
 
-        <div
-          className="hx-stage"
-          aria-label="Componentes em destaque"
-          onPointerEnter={() => {
-            paused.current = true;
-          }}
-          onPointerLeave={() => {
-            paused.current = false;
-          }}
-          onFocus={() => {
-            paused.current = true;
-          }}
-          onBlur={() => {
-            paused.current = false;
-          }}
-        >
-          <div className="hx-orbit">
-            <div className="hx-glow" aria-hidden="true" />
-            <div className="hx-ring hx-ring-glow" aria-hidden="true" />
-            <div className="hx-ring hx-ring-line" aria-hidden="true" />
-            <div className="hx-ring hx-comet" aria-hidden="true" />
-            <svg className="hx-dots" viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="49" pathLength="360" />
-            </svg>
-            <div className="hx-sparks" aria-hidden="true">
-              {SPARKS.map(([x, y, d], i) => (
-                <i
-                  key={i}
-                  style={
-                    { left: `${x}%`, top: `${y}%`, "--d": `${d}s` } as CSSProperties
-                  }
-                />
-              ))}
-            </div>
-            {complete &&
-              trio.map((t, i) => {
-                const slot = slotOf(i, orbit.active);
-                return (
-                  <button
-                    type="button"
-                    key={t.slug}
-                    className="hx-piece"
-                    data-slot={slot}
-                    style={
-                      {
-                        "--hx-a": `${orbit.angles[i]}deg`,
-                        "--km": t.main,
-                        "--ks": t.sat,
-                        "--n": i,
-                      } as CSSProperties
-                    }
-                    onClick={() => (slot === 0 ? onProduct(t.p) : go(i))}
-                    aria-label={
-                      slot === 0
-                        ? `Conhecer ${shortName(t.p)}`
-                        : `Destacar ${shortName(t.p)}`
-                    }
-                  >
-                    <span className="hx-par">
-                      <span className="hx-enter">
-                        <span className="hx-float">
-                          <span className="hx-tilt">
-                            <img
-                              className="hx-img"
-                              src={t.img}
-                              alt=""
-                              draggable={false}
-                              fetchPriority={i === 0 ? "high" : undefined}
-                            />
-                          </span>
-                        </span>
-                      </span>
-                    </span>
-                    <span className="hx-hit" style={{ inset: t.hit }} />
-                  </button>
-                );
-              })}
-            {complete &&
-              [1, 2].map((slot) => {
-                const t = occupant(slot);
-                return (
-                  <button
-                    type="button"
-                    key={slot}
-                    className="hx-tag"
-                    data-pos={slot}
-                    onClick={() => go((orbit.active + slot) % 3)}
-                    aria-label={`Destacar ${shortName(t.p)}`}
-                  >
-                    <span className="hx-tag-in" key={t.slug}>
-                      {t.verb} <ArrowUpRight size={15} />
-                    </span>
-                  </button>
-                );
-              })}
-            {current && (
-              <button
-                type="button"
-                className="hx-cap"
-                onClick={() => onProduct(current.p)}
-                aria-label={`Conhecer ${shortName(current.p)}`}
-              >
-                <span className="hx-cap-line" aria-hidden="true" />
-                <span className="hx-cap-in" key={current.slug}>
-                  <strong>{current.verb}</strong>
-                  <small>{current.line}</small>
-                </span>
-                <ArrowUpRight size={20} className="hx-cap-arrow" />
-              </button>
-            )}
-          </div>
-        </div>
+        <HeroOrbit
+          pieces={pieces}
+          products={products}
+          still={still}
+          visibleRef={visible}
+          onProduct={onProduct}
+          onBrowse={onBrowse}
+        />
       </div>
 
       <div className="container hx-bottom">
@@ -630,5 +455,181 @@ export function HeroV4({
         </a>
       </div>
     </section>
+  );
+}
+
+type HeroItem = HeroPiece & { p?: Product; k: number };
+
+/**
+ * Palco das três peças em volta do anel: usado no topo do site e na prévia do /admin.
+ * Imagem que não carregar volta sozinha para a peça original daquela posição.
+ */
+export function HeroOrbit({
+  pieces,
+  products,
+  still,
+  visibleRef,
+  onProduct,
+  onBrowse,
+}: {
+  pieces: HeroPiece[];
+  products: Product[];
+  still: boolean;
+  visibleRef?: RefObject<boolean>;
+  onProduct: (p: Product) => void;
+  onBrowse: () => void;
+}) {
+  const defaults = useMemo(() => defaultHeroPieces(products), [products]);
+  const [failed, setFailed] = useState<string[]>([]);
+  const trio: HeroItem[] = [0, 1, 2].map((k) => {
+    const own = pieces[k];
+    const piece = own && !failed.includes(own.image) ? own : defaults[k];
+    return { ...piece, k, p: piece.productId ? products.find((p) => p.id === piece.productId) : undefined };
+  });
+  const fail = (image: string) => setFailed((f) => (f.includes(image) ? f : [...f, image]));
+  const [orbit, setOrbit] = useState({ active: 0, angles: START_ANGLES });
+  const paused = useRef(false);
+  const go = (to: number) =>
+    setOrbit((o) =>
+      o.active === to
+        ? o
+        : { active: to, angles: nextAngles(o.angles, o.active, to) },
+    );
+  const label = (t: HeroItem) => (t.p ? shortName(t.p) : t.verb);
+  const open = (t: HeroItem) => (t.p ? onProduct(t.p) : onBrowse());
+
+  // Troca automática das peças (para com o mouse em cima, foco, aba oculta ou hero fora da tela).
+  useEffect(() => {
+    if (still) return;
+    let t = 0;
+    const tick = () => {
+      if (paused.current || document.hidden || !(visibleRef?.current ?? true)) {
+        t = window.setTimeout(tick, 1200);
+        return;
+      }
+      setOrbit((o) => {
+        const to = (o.active + 1) % 3;
+        return { active: to, angles: nextAngles(o.angles, o.active, to) };
+      });
+    };
+    t = window.setTimeout(tick, ROTATE_MS);
+    return () => clearTimeout(t);
+  }, [orbit.active, still]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const current = trio[orbit.active];
+  const occupant = (slot: number) => trio[(orbit.active + slot) % 3];
+  return (
+    <div
+      className="hx-stage"
+      aria-label="Componentes em destaque"
+      onPointerEnter={() => {
+        paused.current = true;
+      }}
+      onPointerLeave={() => {
+        paused.current = false;
+      }}
+      onFocus={() => {
+        paused.current = true;
+      }}
+      onBlur={() => {
+        paused.current = false;
+      }}
+    >
+      <div className="hx-orbit">
+        <div className="hx-glow" aria-hidden="true" />
+        <div className="hx-ring hx-ring-glow" aria-hidden="true" />
+        <div className="hx-ring hx-ring-line" aria-hidden="true" />
+        <div className="hx-ring hx-comet" aria-hidden="true" />
+        <svg className="hx-dots" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="49" pathLength="360" />
+        </svg>
+        <div className="hx-sparks" aria-hidden="true">
+          {SPARKS.map(([x, y, d], i) => (
+            <i
+              key={i}
+              style={
+                { left: `${x}%`, top: `${y}%`, "--d": `${d}s` } as CSSProperties
+              }
+            />
+          ))}
+        </div>
+        {trio.map((t, i) => {
+            const slot = slotOf(i, orbit.active);
+            return (
+              <button
+                type="button"
+                key={i}
+                className="hx-piece"
+                data-slot={slot}
+                style={
+                  {
+                    "--hx-a": `${orbit.angles[i]}deg`,
+                    "--km": t.main * t.scale,
+                    "--ks": t.sat * t.scale,
+                    "--n": i,
+                  } as CSSProperties
+                }
+                onClick={() => (slot === 0 ? open(t) : go(i))}
+                aria-label={
+                  slot === 0
+                    ? `Conhecer ${label(t)}`
+                    : `Destacar ${label(t)}`
+                }
+              >
+                <span className="hx-par">
+                  <span className="hx-enter">
+                    <span className="hx-float">
+                      <span className="hx-tilt">
+                        <img
+                          className="hx-img"
+                          src={t.image}
+                          decoding="async"
+                          onError={() => fail(t.image)}
+                          alt=""
+                          draggable={false}
+                          fetchPriority={i === 0 ? "high" : undefined}
+                        />
+                      </span>
+                    </span>
+                  </span>
+                </span>
+                <span className="hx-hit" style={{ inset: t.hit }} />
+              </button>
+            );
+          })}
+        {[1, 2].map((slot) => {
+            const t = occupant(slot);
+            return (
+              <button
+                type="button"
+                key={slot}
+                className="hx-tag"
+                data-pos={slot}
+                onClick={() => go((orbit.active + slot) % 3)}
+                aria-label={`Destacar ${label(t)}`}
+              >
+                <span className="hx-tag-in" key={t.k}>
+                  {t.verb} <ArrowUpRight size={15} />
+                </span>
+              </button>
+            );
+          })}
+        {current && (
+          <button
+            type="button"
+            className="hx-cap"
+            onClick={() => open(current)}
+            aria-label={`Conhecer ${label(current)}`}
+          >
+            <span className="hx-cap-line" aria-hidden="true" />
+            <span className="hx-cap-in" key={current.k}>
+              <strong>{current.verb}</strong>
+              {current.line && <small>{current.line}</small>}
+            </span>
+            <ArrowUpRight size={20} className="hx-cap-arrow" />
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
