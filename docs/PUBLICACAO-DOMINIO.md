@@ -133,6 +133,9 @@ npm run deploy:producao                              # gera o site do domínio e
 - [ ] Teste real de publicação: mudar um texto no admin, abrir o site numa janela anônima (ou no celular) e ver a mudança. Depois desfazer.
 - [ ] Peças da abertura: trocar uma imagem pelo catálogo, publicar, conferir no celular e voltar à original.
 - [ ] Famílias: mover um produto na tela, publicar, conferir no catálogo e usar Desfazer.
+- [ ] Catálogo na página certa: em `/produto/aneis-retencao-din-6799/`, aba Informação adicional, tocar em "Catálogo Técnico Carol Componentes, Página 18" no iPhone e no computador; abre a página 18 com os códigos em amarelo. No admin, Catálogo PDF > "Ler o PDF de novo" mostra 16 produtos na mesma página.
+- [ ] "Qual peça aguenta?": abrir pelo cartão do catálogo e por `https://carolcomponentes.com.br/#carga`, calcular 1.500 kg em 4 apoios e adicionar à cotação.
+- [ ] Etiqueta de reposição: gerar uma etiqueta num produto, ler o QR com a câmera do celular e conferir o pedido pronto no WhatsApp da Carol. Etiquetas impressas no link de validação apontam para o endereço de validação; as definitivas devem ser impressas depois que o domínio estiver no ar.
 - [ ] Baixar o catálogo PDF e o catálogo de uma marca.
 - [ ] Ferramentas > Baixar versões anteriores funciona (cópia de segurança).
 - [ ] PageSpeed Insights do celular sem erro grave.
@@ -193,7 +196,7 @@ Sugestão da RPM: no dia da publicação, ligar o Email Routing para as caixas q
 
 ---
 
-## 8. O que já está pronto e testado (versão 4.3.0)
+## 8. O que já está pronto e testado (versão 4.4.0)
 
 | Peça | Arquivo |
 |---|---|
@@ -207,6 +210,11 @@ Sugestão da RPM: no dia da publicação, ligar o Email Routing para as caixas q
 | Endereços relativos dos arquivos enviados (`/api/media/...`): valem no domínio, no www e no endereço de teste | `build/catalog-api.ts`, `lib/api-client.ts` |
 | Trava de marca no build (nenhuma citação ao nome antigo no site publicado) | `scripts/check-brand-dist.mjs` |
 | Workflow do GitHub Pages lendo base e endereço de variáveis do repositório (contingência) | `.github/workflows/pages.yml` |
+| Visualizador do catálogo e decodificadores do pdf.js servidos pelo próprio site (sem serviço externo) | `app/catalog-viewer.tsx`, `lib/pdf-view.ts`, `public/pdfjs/` |
+| Páginas dos produtos que acompanham o PDF do catálogo (índice salvo nas configurações, no D1) | `lib/pdf-pages.ts`, `app/admin-catalog-pages.tsx` |
+| "Qual peça aguenta?" e etiqueta de reposição com QR Code (rodam no navegador, sem servidor novo) | `app/load-finder.tsx`, `app/labels.tsx` |
+
+Teste local de 31/12/2026 (versão 4.4.0), com o mesmo Worker, banco e armazenamento simulados: admin real (sem modo demonstração) trocou o PDF do catálogo por uma edição de teste com páginas mudadas; o painel leu o PDF e propôs as páginas novas; depois de publicar, **um visitante em outro navegador viu "Página 29" e abriu o PDF novo direto do armazenamento, na página 29, com os códigos destacados**; o quadro "Grampos e fechos" abriu na página nova; decodificadores servidos como `application/wasm` e o pdf.js como `text/javascript`; no fim o PDF original voltou. Sem erro de console.
 
 Teste local de 30/12/2026, com o mesmo Worker e o banco e o armazenamento simulados (`wrangler dev`):
 

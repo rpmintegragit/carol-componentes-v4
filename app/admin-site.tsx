@@ -14,6 +14,7 @@ import {
   type SiteSettings, type ProductLine, type BrandEntry, type HoursRow, type Milestone, type TechnicalChapter, titleLines, plainTitle
 } from '@/lib/site-settings';
 import { WhatsAppIcon } from './whatsapp-icon';
+import { CatalogPagesCard, ChapterViewer, readCatalog, type ReadResult } from './admin-catalog-pages';
 
 export type Uploaded = { url: string; preview?: string; name: string; size: number };
 export type SiteTools = {
@@ -285,9 +286,32 @@ export function CatalogEditor(t: SiteTools) {
   const [sending, setSending] = useState('');
   const set = (change: Partial<SiteSettings['catalog']>) => setC((x) => ({ ...x, ...change }));
   const setChapter = (i: number, change: Partial<TechnicalChapter>) => set({ chapters: c.chapters.map((ch, j) => (j === i ? { ...ch, ...change } : ch)) });
+  const [matches, setMatches] = useState<ReadResult['matches'] | null>(null);
+  const [moved, setMoved] = useState<ReadResult['moved']>([]);
+  const [readError, setReadError] = useState('');
+  const [testing, setTesting] = useState(0);
   const sendPdf = (file: File) => t.run(async () => {
     const blob = asPdf(file); setSending(`Enviando ${file.name} (${formatBytes(file.size)})…`);
-    try { const up = await t.upload(blob, file.name); set({ pdf: { url: up.url, name: file.name, size: up.size, updatedAt: Date.now() } }); }
+    setReadError('');
+    try {
+      const up = await t.upload(blob, file.name);
+      const pdf = { url: up.url, name: file.name, size: up.size, updatedAt: Date.now() };
+      // PDFs anteriores continuam reconhecidos nos produtos que apontam para eles.
+      const history = [...new Set([t.site.catalog.pdf.url, ...c.history].filter((u) => u && u !== up.url))].slice(0, 20);
+      try {
+        // O arquivo novo é lido aqui mesmo, no navegador, antes de publicar.
+        const r = await readCatalog({ file, viewUrl: t.view(up.url), url: up.url, draft: { ...c, pdf, history }, before: t.site.catalog, products: t.products, view: t.view, onProgress: setSending });
+        set({ pdf, history, index: r.index, chapters: r.chapters });
+        setMatches(r.matches);
+        setMoved(r.moved);
+        if (r.textless) setReadError('Este PDF quase não tem texto (parece digitalizado). Confira as páginas dos produtos e ajuste à mão.');
+      } catch {
+        set({ pdf, history });
+        setMatches(null);
+        setMoved([]);
+        setReadError('O PDF foi enviado, mas o painel não conseguiu ler as páginas dele. Use “Ler o PDF de novo” ou ajuste as páginas à mão.');
+      }
+    }
     finally { setSending(''); }
   });
   const sendCover = (file: File) => t.run(async () => {
@@ -295,7 +319,11 @@ export function CatalogEditor(t: SiteTools) {
     try { const blob = await toWebp(file, 1000, 1414, 0.86); const up = await t.upload(blob, file.name.replace(/\.\w+$/, '') + '.webp'); set({ cover: up.url }); }
     finally { setSending(''); }
   });
-  const save = () => t.run(() => t.save({ ...t.site, catalog: c }, 'Catálogo publicado. O botão “Baixar catálogo completo” do site já usa este arquivo.'));
+  const save = () => t.run(async () => {
+    await t.save({ ...t.site, catalog: c }, 'Catálogo publicado. O botão “Baixar catálogo completo” e as páginas dos produtos já usam este arquivo.');
+    setMatches(null);
+    setMoved([]);
+  });
   const pdfUrl = t.view(c.pdf.url);
   const changedPdf = c.pdf.url !== t.site.catalog.pdf.url;
   return (
@@ -315,7 +343,8 @@ export function CatalogEditor(t: SiteTools) {
             </div>
             <a className="adm-link-button" href={pdfUrl} target="_blank" rel="noreferrer"><ExternalLink size={16} /> Abrir</a>
           </div>
-          {changedPdf && <p className="adm-note"><TriangleAlert size={16} /> Arquivo novo escolhido. Ele só vai para o site depois de “Salvar e publicar”. Confira também as páginas das seções ao lado.</p>}
+          {changedPdf && <p className="adm-note"><TriangleAlert size={16} /> Arquivo novo escolhido. Ele só vai para o site depois de “Salvar e publicar”. Confira as páginas dos produtos e dos quadros logo abaixo.</p>}
+          {readError && <p className="adm-note warn" role="alert"><TriangleAlert size={16} /> {readError}</p>}
           <DropZone accept="application/pdf,.pdf" onFile={sendPdf} disabled={t.busy} title="Trocar o PDF do catálogo" hint="Arraste o arquivo para cá ou escolha no computador. Até 40 MB." />
         </section>
         <section className="adm-card">
@@ -337,7 +366,7 @@ export function CatalogEditor(t: SiteTools) {
       </div>
       <section className="adm-card">
         <h3 className="adm-card-title">Quadros “Consultar tabelas” do catálogo técnico</h3>
-        <p className="adm-help">Cada quadro abre o PDF direto na página informada. Ao trocar o catálogo, confira as páginas com o botão “Testar”.</p>
+        <p className="adm-help">Cada quadro abre o catálogo direto na página informada. Ao trocar o PDF, o painel reposiciona os quadros sozinho; confira com o botão “Testar”.</p>
         <div className="adm-table">
           <div className="adm-table-head"><span>Título do quadro</span><span>Descrição curta</span><span>Página</span><span /></div>
           {c.chapters.map((ch, i) => (
@@ -346,7 +375,7 @@ export function CatalogEditor(t: SiteTools) {
               <input aria-label="Descrição curta" value={ch.text} maxLength={200} onChange={(e) => setChapter(i, { text: e.target.value })} />
               <input aria-label="Página do PDF" type="number" min={1} max={2000} value={ch.page} onChange={(e) => setChapter(i, { page: Number(e.target.value) || 1 })} />
               <span className="adm-row-actions">
-                <a className="adm-link-button" href={`${pdfUrl}#page=${ch.page}`} target="_blank" rel="noreferrer" title="Abrir o PDF nesta página">Testar</a>
+                <button type="button" className="adm-link-button" onClick={() => setTesting(ch.page)} title="Abrir o catálogo nesta página">Testar</button>
                 <Mover index={i} total={c.chapters.length} label={ch.name} onMove={(to) => set({ chapters: moveItem(c.chapters, i, to) })} />
                 <button type="button" aria-label={`Remover ${ch.name}`} title="Remover" onClick={() => set({ chapters: c.chapters.filter((_, j) => j !== i) })}><Trash2 size={16} /></button>
               </span>
@@ -355,7 +384,9 @@ export function CatalogEditor(t: SiteTools) {
         </div>
         {c.chapters.length < 12 && <button type="button" className="adm-add" onClick={() => set({ chapters: [...c.chapters, { name: 'Nova seção', text: '', page: 1 }] })}><Plus size={18} /> Adicionar quadro</button>}
       </section>
-      <SaveBar dirty={dirty} busy={t.busy} onSave={save} onDiscard={reset} what="catálogo" />
+      <CatalogPagesCard t={t} c={c} set={set} matches={matches} setMatches={setMatches} moved={moved} />
+      {testing > 0 && <ChapterViewer url={pdfUrl} name={c.pdf.name} page={testing} onClose={() => setTesting(0)} />}
+      <SaveBar dirty={dirty} busy={t.busy} onSave={save} onDiscard={() => { reset(); setMatches(null); setMoved([]); setReadError(''); }} what="catálogo" />
     </div>
   );
 }

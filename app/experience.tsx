@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { HeroV4 } from "./hero";
 import {
   MotionStory,
@@ -42,6 +42,8 @@ import {
   Building2,
   Wrench,
   Mail,
+  Gauge,
+  Tags,
 } from "lucide-react";
 import {
   products as initialProducts,
@@ -70,6 +72,16 @@ import { apiFetch, DEMO_MODE } from "@/lib/api-client";
 import { friendlyError, installPortugueseValidation } from "@/lib/friendly-error";
 import { CompanyLookup } from "./company-lookup";
 import { buildSelection } from "@/lib/selection";
+import { catalogPage, citesCatalog, isCatalogUrl, pageInUrl, pageLabel } from "@/lib/pdf-pages";
+import type { CatalogViewerProps } from "./catalog-viewer";
+// Visualizador do PDF (pdf.js): só baixa quando alguém abre o catálogo.
+const CatalogViewer = lazy(() => import("./catalog-viewer"));
+type ViewerState = Omit<CatalogViewerProps, "onClose" | "onProduct" | "products">;
+import LoadFinder, { LoadHelper, type LoadState } from "./load-finder";
+import { loadFamilies } from "@/lib/load-select";
+import { readReplenish, replenishText, type Replenish } from "@/lib/replenish";
+// Etiqueta de reposição (QR Code e impressão): só baixa quando alguém abre.
+const LabelMaker = lazy(() => import("./labels"));
 type Quote = { key: string; id: number; variant: string; qty: number };
 const currency = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -266,8 +278,10 @@ export default function Experience({
     [zoom, setZoom] = useState(false),
     [toast, setToast] = useState(""),
     [privacy, setPrivacy] = useState(false),
-    [docsOpen, setDocsOpen] = useState(false),
-    [docPage, setDocPage] = useState(5),
+    [viewer, setViewer] = useState<ViewerState | null>(null),
+    [loadFinder, setLoadFinder] = useState<Partial<LoadState> | null>(null),
+    [labelItems, setLabelItems] = useState<{ p: Product; variant: string; qty: number }[] | null>(null),
+    [replenish, setReplenish] = useState<Replenish | null>(null),
     [hydrated, setHydrated] = useState(false);
   const activeLine = site.lines.find((l) => l.id === line && l.visible) || null;
   const lineIds = activeLine ? new Set(activeLine.productIds) : null;
@@ -284,6 +298,13 @@ export default function Experience({
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   const selection = buildSelection(products, quotes, saved);
+  // Famílias com dados de carga (calculadora "Qual peça aguenta?").
+  const clampFamilyNames = new Set(loadFamilies(products, "fixacao").map((f) => f.name));
+  const loadFamilyNames = new Set([
+    ...loadFamilies(products, "apoio").map((f) => f.name),
+    ...loadFamilies(products, "suspenso").map((f) => f.name),
+    ...clampFamilyNames,
+  ]);
   const [cnpj, setCnpj] = useState(""),
     [phone, setPhone] = useState(""),
     [name, setName] = useState(""),
@@ -442,8 +463,23 @@ export default function Experience({
     setContact(true);
   }
   function openFamily(n: number) {
-    setDocPage(n);
-    setDocsOpen(true);
+    setViewer({
+      url: site.catalog.pdf.url,
+      fileName: site.catalog.pdf.name,
+      page: n,
+      catalog: site.catalog,
+      note: site.catalog.note,
+    });
+  }
+  /** Abre o catálogo da Carol na página do produto, com os códigos dele destacados. */
+  function openCatalogPage(p: Product) {
+    setViewer({
+      url: site.catalog.pdf.url,
+      fileName: site.catalog.pdf.name,
+      page: catalogPage(p, site.catalog) || 1,
+      product: p,
+      catalog: site.catalog,
+    });
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -621,19 +657,20 @@ export default function Experience({
         block: "start",
       });
   }
-  function openProduct(p: Product) {
+  function openProduct(p: Product, medida = "") {
     setCompareOpen(false);
     setQuoteOpen(false);
-    setDocsOpen(false);
+    setViewer(null);
+    setLoadFinder(null);
     setZoom(false);
     if (initialProduct) {
-      window.location.assign(`/produto/${p.slug}`);
+      window.location.assign(`/produto/${p.slug}/` + (medida ? `?medida=${encodeURIComponent(medida)}` : ""));
       return;
     }
     if (!productOpen)
       productTrigger.current = document.activeElement as HTMLElement;
     setProductSlug(p.slug);
-    setVariant("");
+    setVariant(p.variations.some((v) => v.label === medida) ? medida : "");
     setSelectedPhoto("");
     setQty(1);
     setTab("Descrição");
@@ -686,6 +723,39 @@ export default function Experience({
     const t = setTimeout(() => goSection("catalogo"), 120);
     return () => clearTimeout(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // Página do produto aberta pela calculadora (?medida=) ou pelo QR de uma etiqueta (?repor=).
+    if (!initialProduct) return;
+    const params = new URLSearchParams(location.search);
+    const r = readReplenish(location.search);
+    const here = products.find((p) => p.slug === initialProduct);
+    if (!here) {
+      // Produto renomeado depois de impressa a etiqueta: acha pelo id.
+      const moved = r && products.find((p) => p.id === r.id);
+      if (moved) location.replace(`/produto/${moved.slug}/` + location.search);
+      return;
+    }
+    const medida = r?.id === here.id ? r.variant : params.get("medida") || "";
+    // Depois da primeira pintura (a página já aparece; a medida e o pedido entram em seguida).
+    const t = setTimeout(() => {
+      if (medida && here.variations.some((v) => v.label === medida)) setVariant(medida);
+      if (r && r.id === here.id) {
+        setReplenish(r);
+        setQty(r.qty);
+      }
+    }, 0);
+    return () => clearTimeout(t);
+  }, [initialProduct, products]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // #carga abre a calculadora "Qual peça aguenta?" (link para enviar a clientes).
+    if (initialProduct || !location.hash.startsWith("#carga")) return;
+    const mode = location.hash.slice(7);
+    const t = setTimeout(() => {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      setLoadFinder(mode === "fixacao" || mode === "suspenso" ? { mode } : { mode: "apoio" });
+    }, 0);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const lastY = useRef(0);
   useEffect(() => {
     let frame = 0;
@@ -731,7 +801,11 @@ export default function Experience({
   }, [initialProduct]);
   function renderDetail() {
     if (!detail) return null;
-    const availableDocuments=(detail.documents||[]).filter(document=>document.kind!=='restricted'&&document.url.startsWith('/downloads/'));
+    const availableDocuments=(detail.documents||[]).filter(document=>document.kind!=='restricted'&&(document.url.startsWith('/downloads/')||isCatalogUrl(document.url,site.catalog)));
+    // Catálogo técnico da Carol: a página vem do índice do PDF atual (lib/pdf-pages.ts).
+    const cites=citesCatalog(detail,site.catalog);
+    const pdfPage=cites?catalogPage(detail,site.catalog):0;
+    const pageText=(text:string)=>cites?pageLabel(text,pdfPage):text;
     return (
       <main className="detail-main container">
         <div className="breadcrumb">
@@ -749,6 +823,29 @@ export default function Experience({
           <ChevronRight size={14} />
           <span>{detail.categories[0]?.name}</span>
         </div>
+        {replenish && replenish.id === detail.id && typeof window !== "undefined" && (() => {
+              // Pedido montado com a medida e a quantidade que estão na tela (o cliente pode ajustar antes).
+              const link = new URL(`produto/${detail.slug}/`, location.origin + (import.meta.env.BASE_URL || "/")).href;
+              const text = replenishText(detail, { ...replenish, variant: variant || replenish.variant, qty }, link);
+              return (
+                <div className="replenish-card" role="region" aria-label="Pedido de reposição pela etiqueta">
+                  <p className="replenish-kicker"><Tags size={16} /> Reposição pela etiqueta</p>
+                  <strong>{qty} × {variant || replenish.variant || code(detail)}</strong>
+                  {(replenish.place || replenish.company) && (
+                    <span>{[replenish.place && `Local: ${replenish.place}`, replenish.company && `Empresa: ${replenish.company}`].filter(Boolean).join(" · ")}</span>
+                  )}
+                  <a
+                    className="button primary replenish-send"
+                    href={`https://api.whatsapp.com/send?phone=${waNumber(site.contact.whatsapp)}&text=${encodeURIComponent(text)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <WhatsAppIcon width={20} height={20} /> Pedir reposição no WhatsApp
+                  </a>
+                  <small>Confira a medida e a quantidade abaixo. Se mudar algo, o pedido acompanha.</small>
+                </div>
+              );
+            })()}
         <div className="detail-layout">
           <div className="detail-gallery">
             <div className="detail-image">
@@ -789,6 +886,9 @@ export default function Experience({
                 <Bookmark size={17} />
                 {saved.includes(detail.id) ? "Salvo" : "Salvar componente"}
               </button>
+              <button onClick={() => setLabelItems([{ p: detail, variant, qty }])}>
+                <Tags size={17} /> Etiqueta de reposição
+              </button>
             </div>
           </div>
           <div className="detail-summary">
@@ -822,6 +922,16 @@ export default function Experience({
                 </select>
               </label>
             )}
+            <LoadHelper
+              key={detail.id}
+              product={detail}
+              onPick={(label) => {
+                setVariant(label);
+                setSelectedPhoto("");
+                setToast("Medida selecionada.");
+              }}
+              onFinder={(st) => setLoadFinder(st)}
+            />
             <div className="purchase-row">
               <div className="quantity">
                 <button
@@ -902,10 +1012,10 @@ export default function Experience({
             {tab === "Descrição" && (
               <>
                 <h2>Conheça o componente</h2>
-                <p className="detail-short-description">{detail.summary}</p>
+                <p className="detail-short-description">{pageText(detail.summary)}</p>
                 <div
                   className="technical-html"
-                  dangerouslySetInnerHTML={{ __html: detail.description }}
+                  dangerouslySetInnerHTML={{ __html: cites && pdfPage ? pageLabel(detail.description, pdfPage) : detail.description }}
                 />
               </>
             )}
@@ -926,7 +1036,20 @@ export default function Experience({
                               ? chosen
                                 ? chosen.dimensions || "Sob consulta"
                                 : a.value
-                              : a.value}
+                              : cites && /fonte documental/i.test(a.name)
+                                ? (
+                                  <button
+                                    type="button"
+                                    className="doc-page-link"
+                                    onClick={() => openCatalogPage(detail)}
+                                    title={pdfPage ? `Abrir o catálogo na página ${pdfPage}` : "Abrir o catálogo técnico"}
+                                  >
+                                    <FileText size={16} />
+                                    <span>{pageText(a.value)}</span>
+                                    <small>{pdfPage ? "Ver a página" : "Abrir o catálogo"} <ChevronRight size={14} /></small>
+                                  </button>
+                                )
+                                : a.value}
                         </td>
                       </tr>
                     ))}
@@ -1002,13 +1125,35 @@ export default function Experience({
             {tab === "Materiais técnicos" && (
               <>
                 <h2>Para seu projeto</h2>
-                {availableDocuments.map((document) => (
-                  <div className="document-card" key={document.url}>
-                    <FileText size={30} />
-                    <div><strong>{document.title}</strong>{document.note && <p>{document.note}</p>}</div>
-                    <a className="button secondary" href={document.url} target="_blank" rel="noreferrer"><Download size={17} /> Abrir arquivo</a>
-                  </div>
-                ))}
+                {availableDocuments.map((document) => {
+                  // Catálogo da Carol: abre o PDF atual na página atual. PDF de fornecedor com #page: abre na página dele.
+                  const own = isCatalogUrl(document.url, site.catalog);
+                  const page = own ? pdfPage : pageInUrl(document.url);
+                  const file = own ? site.catalog.pdf.url : document.url.split("#")[0];
+                  const href = page ? `${file}#page=${page}` : file;
+                  return (
+                    <div className="document-card" key={document.url}>
+                      <FileText size={30} />
+                      <div><strong>{own ? pageLabel(document.title, pdfPage) : document.title}</strong>{document.note && <p>{document.note}</p>}</div>
+                      <div className="document-actions">
+                        {(own || page > 0) && (
+                          <button
+                            type="button"
+                            className="button primary"
+                            onClick={() =>
+                              own
+                                ? openCatalogPage(detail)
+                                : setViewer({ url: file, page, product: detail, title: document.title })
+                            }
+                          >
+                            <FileText size={17} /> {page ? `Ver a página ${page}` : "Ver o catálogo"}
+                          </button>
+                        )}
+                        <a className="button secondary" href={href} target="_blank" rel="noreferrer"><Download size={17} /> Abrir arquivo</a>
+                      </div>
+                    </div>
+                  );
+                })}
                 <button
                   className="text-action"
                   onClick={() =>
@@ -1023,7 +1168,7 @@ export default function Experience({
               <>
                 <h2>Dados técnicos do fabricante</h2>
                 {chosen?.attributes?.length ? <table className="spec-table"><tbody>{chosen.attributes.map(a=><tr key={a.name}><th>{a.name}</th><td>{a.value}</td></tr>)}</tbody></table> : <p>Selecione uma referência para ver suas dimensões específicas.</p>}
-                {detail.technicalSections?.map((section,index)=><div className="technical-section-product" key={index}><h3>{section.title}</h3>{section.note&&<p className="micro">{section.note}</p>}{(section.items?.length||0)>0&&<table className="spec-table"><tbody>{section.items?.map(a=><tr key={a.name+a.value}><th>{a.name}</th><td>{a.value}</td></tr>)}</tbody></table>}{(section.columns?.length||0)>0&&(section.rows?.length||0)>0&&<div className="variant-table-wrap"><table className="spec-table"><thead><tr>{section.columns?.map((column,i)=><th key={i}>{column}</th>)}</tr></thead><tbody>{section.rows?.map((row,i)=><tr key={i}>{row.map((value,j)=><td key={j}>{value}</td>)}</tr>)}</tbody></table></div>}{section.images?.map(image=><img className="technical-illustration" key={image} src={image} alt={`${section.title} de ${shortName(detail)}`} loading="lazy" />)}</div>)}
+                {detail.technicalSections?.map((section,index)=><div className="technical-section-product" key={index}><h3>{pageText(section.title)}{cites&&pdfPage>0&&/p[áa]gina/i.test(section.title)&&<button type="button" className="doc-page-chip" onClick={()=>openCatalogPage(detail)}><FileText size={14}/> Ver no catálogo</button>}</h3>{section.note&&<p className="micro">{section.note}</p>}{(section.items?.length||0)>0&&<table className="spec-table"><tbody>{section.items?.map(a=><tr key={a.name+a.value}><th>{a.name}</th><td>{a.value}</td></tr>)}</tbody></table>}{(section.columns?.length||0)>0&&(section.rows?.length||0)>0&&<div className="variant-table-wrap"><table className="spec-table"><thead><tr>{section.columns?.map((column,i)=><th key={i}>{column}</th>)}</tr></thead><tbody>{section.rows?.map((row,i)=><tr key={i}>{row.map((value,j)=><td key={j}>{value}</td>)}</tr>)}</tbody></table></div>}{section.images?.map(image=><img className="technical-illustration" key={image} src={image} alt={`${section.title} de ${shortName(detail)}`} loading="lazy" />)}</div>)}
               </>
             )}
             {tab === "Vídeo" && <><h2>Vídeos do produto</h2>{detail.videos?.map(video=><div className="video-card" key={video.url}><h3>{video.title}</h3><video controls playsInline preload="metadata" src={video.url}>Seu navegador não consegue reproduzir este vídeo.</video></div>)}</>}
@@ -1360,6 +1505,21 @@ export default function Experience({
                       </p>
                     </div>
                   </details>
+                  {(cat === "Todas" || loadFamilyNames.has(cat)) && (
+                    <div className="load-entry">
+                      <Gauge size={26} aria-hidden="true" />
+                      <p>
+                        <strong>Qual peça aguenta?</strong> Informe o peso da máquina ou a força de fixação e veja os coxins, amortecedores e grampos que atendem.
+                      </p>
+                      <button
+                        type="button"
+                        className="button primary"
+                        onClick={() => setLoadFinder({ mode: clampFamilyNames.has(cat) ? "fixacao" : "apoio" })}
+                      >
+                        Calcular pela carga
+                      </button>
+                    </div>
+                  )}
                   <div className="results-info">
                     <p>
                       <strong>{found.length}</strong> componentes{" "}
@@ -1908,6 +2068,21 @@ export default function Experience({
                 Solicitar cotação de {selection.length} item
                 {selection.length > 1 ? "s" : ""}
               </button>
+              <button
+                className="button outline full quote-labels"
+                onClick={() => {
+                  setQuoteOpen(false);
+                  setLabelItems(
+                    selection.map((q) => ({
+                      p: products.find((p) => p.id === q.id)!,
+                      variant: q.variant || "",
+                      qty: q.qty,
+                    })),
+                  );
+                }}
+              >
+                <Tags size={18} /> Gerar etiquetas de reposição
+              </button>
               <p className="micro">
                 Seleção salva neste dispositivo. Medidas pendentes serão
                 confirmadas com a equipe; não representa pedido ou reserva.
@@ -2139,27 +2314,56 @@ export default function Experience({
           <img src={currentImage} alt={detail ? shortName(detail) : ""} />
         </DialogContent>
       </Dialog>
-      <Dialog open={docsOpen} onOpenChange={setDocsOpen}>
-        <DialogContent className="document-dialog">
-          <DialogTitle>Catálogo técnico</DialogTitle>
-          <DialogDescription>
-            {site.catalog.note || "Catálogo técnico Carol Componentes."}
-          </DialogDescription>
-          <div className="pdf-controls">
-            <a href={`${site.catalog.pdf.url}#page=${docPage}`} target="_blank" rel="noreferrer">
-              <ExternalLink size={16} /> Abrir em outra aba
-            </a>
-            <a href={site.catalog.pdf.url} download={site.catalog.pdf.name || "catalogo-carol-componentes.pdf"}>
-              <Download size={16} /> Baixar PDF
-            </a>
-          </div>
-          <iframe
-            key={site.catalog.pdf.url + docPage}
-            title="Catálogo técnico Carol Componentes"
-            src={`${site.catalog.pdf.url}#page=${docPage}`}
+      {viewer && (
+        <Suspense
+          fallback={
+            <div className="pdfv-boot" role="status">
+              <LoaderCircle className="spin" size={22} /> Abrindo o catálogo…
+            </div>
+          }
+        >
+          <CatalogViewer
+            {...viewer}
+            products={products}
+            onClose={() => setViewer(null)}
+            onProduct={(p) => {
+              setViewer(null);
+              openProduct(p);
+            }}
           />
-        </DialogContent>
-      </Dialog>
+        </Suspense>
+      )}
+      {loadFinder && (
+        <LoadFinder
+          products={products}
+          start={loadFinder}
+          onClose={() => setLoadFinder(null)}
+          onProduct={(p, medida) => openProduct(p, medida)}
+          onAdd={(p, medida, n) => add(p, medida, n)}
+          onHelp={(text) => {
+            setLoadFinder(null);
+            openContact(text);
+          }}
+        />
+      )}
+      {labelItems && (
+        <Suspense
+          fallback={
+            <div className="pdfv-boot" role="status">
+              <LoaderCircle className="spin" size={22} /> Preparando a etiqueta…
+            </div>
+          }
+        >
+          <LabelMaker
+            items={labelItems}
+            site={{
+              base: location.origin + (import.meta.env.BASE_URL || "/"),
+              whatsapp: site.contact.whatsapp,
+            }}
+            onClose={() => setLabelItems(null)}
+          />
+        </Suspense>
+      )}
       <Dialog open={privacy} onOpenChange={setPrivacy}>
         <DialogContent>
           <DialogTitle>Seus dados, com clareza.</DialogTitle>

@@ -39,6 +39,14 @@ Pedido: "fundo azul, letras brancas e destaques em laranja", o mais próximo pos
 
 Medidas tiradas da referência (952 px) e levadas para 1440 px: título ~62 px com recuo de 0,62 em para a barra; anel laranja com raio --R (15vw, 150–236 px); Nivelar a 1,36 R e −34°, Amortecer a 1,12 R e 147°; legenda a 0,86 R abaixo do centro.
 
+## 4.4.0 (31/12/2026)
+
+| # | Pedido | O que foi feito |
+|---|---|---|
+| 1 | "Fonte documental" clicável, caindo direto na página do catálogo, e páginas que se atualizam sozinhas quando o PDF do catálogo mudar | Visualizador do catálogo dentro do site (abre na página em qualquer aparelho, códigos destacados, Nesta página); leitura do PDF novo no admin com páginas dos produtos e dos quadros propostas, conferência e ajuste à mão |
+| 2 | Duas inovações úteis para os clientes, comparando com os melhores sites do segmento, sem mudar o que já foi validado | "Qual peça aguenta?" (seleção pela carga com os dados dos fabricantes, 128 produtos) e etiqueta de reposição com QR Code (pedido pronto no WhatsApp a partir da etiqueta colada na máquina) |
+| 3 | Atualizar tudo e levar todos os commits | V4 publicada; repositório de agentes enviado com os commits pendentes |
+
 ## 4.3.0 (30/12/2026)
 
 | # | Pedido | O que foi feito |

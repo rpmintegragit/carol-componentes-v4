@@ -1,6 +1,6 @@
 {
   "name": "carol-componentes-v4",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -20,7 +20,9 @@
     "db:producao:local": "wrangler d1 migrations apply carol-componentes --local -c wrangler.producao.jsonc --persist-to .wrangler/producao",
     "db:producao": "wrangler d1 migrations apply carol-componentes --remote -c wrangler.producao.jsonc",
     "deploy:producao": "npm run build:producao && wrangler deploy -c wrangler.producao.jsonc",
-    "marca:conferir": "node scripts/clean-old-brand.mjs --check"
+    "marca:conferir": "node scripts/clean-old-brand.mjs --check",
+    "catalogo:paginas": "node scripts/catalog-pages.mjs",
+    "catalogo:paginas:gravar": "node scripts/catalog-pages.mjs --gravar"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -37,6 +39,7 @@
     "lucide-react": "^1.31.0",
     "next": "16.3.4",
     "next-themes": "^0.4.6",
+    "pdfjs-dist": "6.5.438",
     "radix-ui": "^1.6.7",
     "react": "19.2.6",
     "react-day-picker": "^10.0.1",
@@ -46,6 +49,7 @@
     "recharts": "^3.8.0",
     "sonner": "^2.0.8",
     "tailwind-merge": "3.6.0",
+    "uqr": "0.1.3",
     "vaul": "^1.1.2",
     "zod": "^3.25.76"
   },
