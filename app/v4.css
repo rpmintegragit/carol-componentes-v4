@@ -213,3 +213,7 @@ html{scroll-padding-top:162px}
  .line-panel{animation:none}
  .v4-header .header-inner,.v4-header .official-brand>img,.v4-header .official-brand strong,.v4-header .lines-bar{transition:none}
 }
+/* 4.3.1 · Produto com dezenas de fotos (ex.: grampo KF-010, 45 fotos): a fila de miniaturas esticava a
+   coluna da foto para mais de 3.600 px, a foto saía cortada e o "Salvar componente" ficava fora da tela.
+   As duas colunas passam a respeitar a grade. */
+.detail-gallery,.detail-summary{min-width:0}

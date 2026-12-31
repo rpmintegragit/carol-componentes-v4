@@ -7,7 +7,6 @@ import '../app/harvest.css';
 import '../app/v4.css';
 import '../app/v4-tema.css';
 import '../app/hero.css';
-import '../app/v44.css';
 
 // GitHub Pages has no Worker/D1. Keep this preview adapter out of server builds.
 const base=import.meta.env.BASE_URL;

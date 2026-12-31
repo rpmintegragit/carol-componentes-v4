@@ -3,9 +3,6 @@
 // O site começa com estes padrões e troca pelo que estiver salvo no servidor
 // (ou, no GitHub Pages, no navegador: lib/static-backend.ts).
 import { cleanDeep } from './brand';
-import type { CatalogIndex } from './pdf-pages';
-// Índice "produto → página" do PDF que acompanha o site (scripts/catalog-pages.mjs --gravar).
-import bundledPdfIndex from '../data/catalog-pages.json';
 
 export type SiteFile = { url: string; name?: string; size?: number; updatedAt?: number };
 export type ProductLine = { id: string; name: string; visible: boolean; productIds: number[]; emptyMessage: string };
@@ -42,13 +39,7 @@ export type SiteSettings = {
   version: 1;
   hero: { pieces: HeroPiece[] };
   lines: ProductLine[];
-  catalog: {
-    pdf: SiteFile; cover: string; caption: string; note: string; chapters: TechnicalChapter[];
-    /** página de cada produto no PDF atual (refeito no admin quando o PDF muda): lib/pdf-pages.ts */
-    index: CatalogIndex | null;
-    /** PDFs anteriores do catálogo: produtos que apontam para eles continuam reconhecidos */
-    history: string[];
-  };
+  catalog: { pdf: SiteFile; cover: string; caption: string; note: string; chapters: TechnicalChapter[] };
   brands: BrandEntry[];
   contact: {
     salesEmail: string; virtualEmail: string; phone: string; whatsapp: string;
@@ -118,8 +109,6 @@ export function defaultSettings(products: CatalogLike): SiteSettings {
         { name: 'Elementos de máquinas', page: 44, text: 'Manípulos, alavancas, cabos e volantes.' },
         { name: 'Químicos industriais', page: 52, text: 'Manutenção, proteção e fluidos de corte.' },
       ],
-      index: { ...(bundledPdfIndex as CatalogIndex), fixed: [] },
-      history: [],
     },
     brands: [
       { id: 'hch', name: 'HCH', logo: '/images/brands/hch.jpg', pdf: null, visible: true },
@@ -193,33 +182,6 @@ export function sanitizeSettings(input: unknown, fallback: SiteSettings, opts: {
   const chapters = (Array.isArray(c?.chapters) ? c.chapters : fallback.catalog.chapters).slice(0, 12).map((ch) => ({
     name: str(ch?.name, 80), text: str(ch?.text, 200), page: Math.min(2000, Math.max(1, Math.round(Number(ch?.page) || 1))),
   })).filter((ch) => ch.name);
-  // Índice de páginas: só números inteiros, páginas dentro do PDF; configurações antigas sem índice
-  // ficam com o índice do PDF que acompanha o site quando o PDF continua o mesmo.
-  const pageMap = (v: unknown, total: number) => {
-    const out: Record<string, number> = {};
-    if (!v || typeof v !== 'object') return out;
-    for (const [k, n] of Object.entries(v as Record<string, unknown>).slice(0, 6000)) {
-      const page = Math.round(Number(n));
-      if (/^\d{1,9}$/.test(k) && Number.isSafeInteger(page) && page >= 0 && page <= total) out[k] = page;
-    }
-    return out;
-  };
-  const rawIndex = (c && 'index' in c ? c.index : fallback.catalog.index) as CatalogIndex | null | undefined;
-  let index: CatalogIndex | null = null;
-  if (rawIndex && typeof rawIndex === 'object') {
-    const url = asset(rawIndex.url);
-    const total = Math.round(Number(rawIndex.total));
-    if (url && Number.isSafeInteger(total) && total >= 1 && total <= 5000) {
-      index = {
-        url, total,
-        at: Number.isFinite(Number(rawIndex.at)) && Number(rawIndex.at) > 0 ? Math.round(Number(rawIndex.at)) : 0,
-        pages: pageMap(rawIndex.pages, total),
-        fixed: (Array.isArray(rawIndex.fixed) ? rawIndex.fixed : []).map(Number).filter((n) => Number.isSafeInteger(n) && n > 0).slice(0, 6000),
-        also: pageMap(rawIndex.also, total),
-      };
-    }
-  }
-  const pdfHistory = [...new Set((Array.isArray(c?.history) ? c.history : []).map((u) => asset(u)).filter((u) => u && u !== pdf.url))].slice(0, 20);
   const brandIds = new Set<string>();
   const brands = (Array.isArray(raw.brands) ? raw.brands : fallback.brands).slice(0, 60).map((b, i) => {
     const name = str(b?.name, 60);
@@ -279,7 +241,7 @@ export function sanitizeSettings(input: unknown, fallback: SiteSettings, opts: {
     version: 1 as const,
     hero: { pieces },
     lines,
-    catalog: { pdf, cover: asset(c?.cover) || fallback.catalog.cover, caption: str(c?.caption, 120), note: str(c?.note, 200), chapters, index, history: pdfHistory },
+    catalog: { pdf, cover: asset(c?.cover) || fallback.catalog.cover, caption: str(c?.caption, 120), note: str(c?.note, 200), chapters },
     brands,
     contact,
     texts,

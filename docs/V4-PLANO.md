@@ -39,13 +39,13 @@ Pedido: "fundo azul, letras brancas e destaques em laranja", o mais próximo pos
 
 Medidas tiradas da referência (952 px) e levadas para 1440 px: título ~62 px com recuo de 0,62 em para a barra; anel laranja com raio --R (15vw, 150–236 px); Nivelar a 1,36 R e −34°, Amortecer a 1,12 R e 147°; legenda a 0,86 R abaixo do centro.
 
-## 4.4.0 (31/12/2026)
+## 4.3.1 (31/12/2026) · novidades da 4.4 na V5
 
-| # | Pedido | O que foi feito |
-|---|---|---|
-| 1 | "Fonte documental" clicável, caindo direto na página do catálogo, e páginas que se atualizam sozinhas quando o PDF do catálogo mudar | Visualizador do catálogo dentro do site (abre na página em qualquer aparelho, códigos destacados, Nesta página); leitura do PDF novo no admin com páginas dos produtos e dos quadros propostas, conferência e ajuste à mão |
-| 2 | Duas inovações úteis para os clientes, comparando com os melhores sites do segmento, sem mudar o que já foi validado | "Qual peça aguenta?" (seleção pela carga com os dados dos fabricantes, 128 produtos) e etiqueta de reposição com QR Code (pedido pronto no WhatsApp a partir da etiqueta colada na máquina) |
-| 3 | Atualizar tudo e levar todos os commits | V4 publicada; repositório de agentes enviado com os commits pendentes |
+Pedido do Ramon: a V4 fica com o que as gestoras já validaram e as três novidades da 4.4 (página do
+catálogo com um toque que acompanha o PDF, "Qual peça aguenta?", etiqueta de reposição com QR Code)
+passam para um projeto separado, a V5 (`rpmintegragit/carol-componentes-v5`,
+https://rpmintegragit.github.io/carol-componentes-v5/). Aqui a 4.4.0 e a 4.4.1 foram desfeitas com
+`git revert` (sem apagar histórico); ficou só a correção da galeria dos produtos com muitas fotos.
 
 ## 4.3.0 (30/12/2026)
 
