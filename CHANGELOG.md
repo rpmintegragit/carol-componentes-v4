@@ -1,3 +1,7 @@
+# V4 · Botões neutros no admin · 31/12/2026 · v4.4.1
+
+- Admin, aba Catálogo PDF: os botões "Ver" (páginas dos produtos) e "Testar" (quadros) apareciam em vermelho, herdando o estilo do botão Remover. Agora ficam em azul, como as outras ações; só o Remover continua vermelho.
+
 # V4 · Página do catálogo com um toque, "Qual peça aguenta?" e etiqueta de reposição com QR Code · 31/12/2026 · v4.4.0
 
 Pedidos do Ramon (31/12/2026), aplicados só na V4:

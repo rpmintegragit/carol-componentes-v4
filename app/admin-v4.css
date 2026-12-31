@@ -509,3 +509,6 @@ label>small.adm-help{display:block;margin:6px 0 0;font-size:13px;font-weight:400
  .adm-pdfpages-table .adm-table-row>.adm-pdfpages-status{grid-column:1;grid-row:3}
  .adm-pdfpages-table .adm-table-row>.adm-row-actions{grid-column:2;grid-row:3}
 }
+/* Botões de ação neutros (Ver, Testar) dentro das linhas: não herdam o vermelho do botão Remover. */
+.adm-row-actions>button.adm-link-button{width:auto;padding:6px 10px;border-color:#6a85a0;color:#052b4d}
+.adm-row-actions>button.adm-link-button:disabled{opacity:.45;cursor:not-allowed}
