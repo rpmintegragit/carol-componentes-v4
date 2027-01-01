@@ -1,3 +1,10 @@
+# V4 · R2 ligado e correção da gravação do catálogo · 01/01/2027 · v4.5.1
+
+- **R2 ligado** (commit 75d7e99): o Ramon ativou o plano gratuito do R2 na conta da RPM Integra; bucket `carol-componentes-arquivos`. Fotos e PDFs enviados pelo admin ficam guardados e aparecem para todos os visitantes.
+- **Correção: gravar o catálogo pelo admin cortava dados que já existiam** (`build/catalog-api.ts`). A limpeza do servidor guardava no máximo 10 fotos por produto e cortava o código e o rótulo das medidas em 250 caracteres e as células de tabela em 300. Na primeira gravação, 15 produtos com 11 a 45 fotos perderam as extras (121 fotos) e um produto teve textos longos encurtados. Os limites agora ficam acima dos dados reais (60 fotos e 600 caracteres), e o catálogo do domínio foi restaurado da cópia feita antes do teste, com 0 diferença de conteúdo.
+- **Teste real no domínio**: foram publicadas pelo admin a peça 2 do topo, a foto de um produto marcado para a página inicial, o PDF do catálogo e o PDF da Vibra-Stop, cada um trocado pelo mesmo arquivo original. Um visitante novo viu as quatro trocas no computador e no iPhone, e os PDFs baixados eram idênticos. Depois as configurações e o catálogo voltaram a ser iguais aos de antes, e os arquivos de teste saíram do R2.
+- O admin continua aceitando no máximo 10 fotos ao adicionar. Nos 15 produtos que já passam disso, só dá para adicionar depois de remover fotos (comportamento anterior, sem perda de dados).
+
 # V4 · Catálogo técnico editável, busca nova, rolamento no topo e famílias por grupo do menu · 31/12/2026 · v4.5.0
 
 Pedidos do Ramon (31/12/2026), na V4 (vão para a V5 com cherry-pick):
