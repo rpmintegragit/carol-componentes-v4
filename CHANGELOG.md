@@ -1,3 +1,12 @@
+# V4 · API leve para o plano gratuito da Cloudflare · 01/01/2027 · v4.7.1
+
+- **Correção (visto pelas gestoras: "Serviço indisponível no momento (código 503)" ao entrar no admin, em dois computadores)**. O plano gratuito de Workers dá 10 ms de CPU por chamada, e a API gastava de 30 a 60 ms em qualquer rota: toda chamada convertia o catálogo embutido no código (1,5 MB), tentava gravá-lo no D1 e lia e convertia duas vezes o catálogo publicado (1,6 MB). Com o uso do admin a partir das 14h22, a Cloudflare começou a derrubar chamadas ("exceededResources"), e o navegador recebia a página de erro 503 da Cloudflare.
+  - o catálogo só é lido nas rotas que precisam dele; a revisão e a contagem de produtos vêm de uma consulta leve, e as migrações de instalação só rodam quando se aplicam;
+  - `/api/catalog` e a leitura do catálogo no admin devolvem o texto guardado direto, sem converter (mesmo conteúdo);
+  - a cotação (nome das peças) e a gravação das configurações (valores padrão) pedem ao D1 só os campos que usam, sem o catálogo inteiro. Configurações gravadas ficam idênticas às da versão anterior;
+  - senha do admin: PBKDF2 de 10 mil iterações (formato `p10000$sal:hash`) em vez de 100 mil (uns 25 ms). O hash antigo continua aceito e é trocado pelo novo no primeiro login certo; o limite de 5 tentativas erradas a cada 15 minutos por IP continua.
+- Medido com a cópia real do banco: rotas leves de 30 a 36 ms para uns 4,5 ms, catálogo público de 46 para 17 ms e login de 54 para 12 ms (nos dois casos contando o banco simulado; no domínio o trabalho do D1 fica fora da CPU do Worker). Gravar o catálogo inteiro pelo admin continua pesado (uns 37 ms: ler os 1,6 MB enviados, validar e gravar).
+
 # V4 · catálogo técnico edição 01/2027 · 01/01/2027 · v4.7.0
 
 - **Catálogo novo no site**: "Baixar catálogo completo", "Abrir em outra aba" e o catálogo aberto pelos quadros e pelos produtos passam a usar a edição 01/2027 enviada pelas gestoras (`public/downloads/catalogo-carol-componentes.pdf`, 50 páginas, 10,8 MB, arquivo idêntico ao recebido, SHA-256 `a7c51fa6…81f75f2`). O endereço do PDF continua o mesmo, então links já compartilhados seguem funcionando.
