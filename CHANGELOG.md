@@ -1,3 +1,7 @@
+# V4 · catálogo técnico no celular · 01/01/2027 · v4.6.2
+
+- **Correção (visto pelo Ramon no iPhone)**: na seção "Detalhes que ajudam a decidir", os 3 primeiros quadros ficavam espremidos lado a lado no celular, com os títulos quebrados e encavalados. A regra da última fileira do desktop (`span 3`) tinha seletor mais forte que a do celular e, numa grade de 2 colunas, criava colunas extras. Agora o celular mostra 1 quadro por fileira e o tablet 2 (o último na largura toda), e o desktop segue com 3 + 2 (`app/v45.css`). Conferido medindo a posição de cada quadro em 320, 390, 768, 1024 e 1440 px e no WebKit do iPhone 13 e do iPhone SE.
+
 # V4 · rodapé da RPM Integra, segurança e auditoria · 01/01/2027 · v4.6.1
 
 - **Rodapé**: "Feito por RPM Integra · ramon@rpmintegra.com.br · WhatsApp", discreto (12 px, cor suave). O Gmail pessoal saiu do site publicado.
