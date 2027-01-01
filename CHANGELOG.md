@@ -1,3 +1,10 @@
+# V4 · salvar produto sem mandar o catálogo inteiro · 01/01/2027 · v4.7.2
+
+- **Salvar, incluir e excluir produto no admin ficam leves** (o último ponto pesado para o plano gratuito da Cloudflare, depois da 4.7.1). Antes, cada produto salvo reenviava os 231 produtos (1,6 MB), e o servidor lia, validava e regravava tudo (uns 37 ms de CPU, com limite de 10 ms). Agora o admin compara com o catálogo publicado e manda só o que mudou (`lib/catalog-diff.ts`, até 40 produtos), e o D1 troca cada produto no lugar (`build/catalog-patch.ts`, rota PATCH), com as mesmas regras do catálogo inteiro: id e endereço únicos, até 5.000 produtos, 20.000 medidas e 1,8 MB, revisão conferida e cópia de segurança antes, na mesma transação.
+  - mudança de ordem e cargas grandes (importação do Excel) seguem mandando o catálogo inteiro, como antes; se a troca parcial falhar por outro motivo que não conflito, validação ou login, o admin tenta o catálogo inteiro;
+  - testado contra a gravação inteira com a cópia real do banco (editar, incluir, excluir, 12 destaques, troca de endereço entre dois produtos): o catálogo gravado sai idêntico. Bloqueios conferidos: endereço repetido, código que já existe, revisão velha, produto sem nome e mais de 40 trocas;
+  - no admin real (build de produção num servidor local com a cópia do banco): salvar um produto mandou 60 KB em vez de 1,6 MB, excluir mandou 51 bytes, os outros produtos ficaram iguais e o login com a senha antiga passou para o formato novo.
+
 # V4 · API leve para o plano gratuito da Cloudflare · 01/01/2027 · v4.7.1
 
 - **Correção (visto pelas gestoras: "Serviço indisponível no momento (código 503)" ao entrar no admin, em dois computadores)**. O plano gratuito de Workers dá 10 ms de CPU por chamada, e a API gastava de 30 a 60 ms em qualquer rota: toda chamada convertia o catálogo embutido no código (1,5 MB), tentava gravá-lo no D1 e lia e convertia duas vezes o catálogo publicado (1,6 MB). Com o uso do admin a partir das 14h22, a Cloudflare começou a derrubar chamadas ("exceededResources"), e o navegador recebia a página de erro 503 da Cloudflare.
