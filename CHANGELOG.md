@@ -1,3 +1,12 @@
+# V4 · catálogo técnico edição 01/2027 · 01/01/2027 · v4.7.0
+
+- **Catálogo novo no site**: "Baixar catálogo completo", "Abrir em outra aba" e o catálogo aberto pelos quadros e pelos produtos passam a usar a edição 01/2027 enviada pelas gestoras (`public/downloads/catalogo-carol-componentes.pdf`, 50 páginas, 10,8 MB, arquivo idêntico ao recebido, SHA-256 `a7c51fa6…81f75f2`). O endereço do PDF continua o mesmo, então links já compartilhados seguem funcionando.
+- **Páginas conferidas no PDF novo**: comparando o texto página a página, as tabelas são as mesmas da edição anterior (99 a 100% dos códigos iguais) e cada página ficou 3 números antes (antiga 6 a 51 = nova 3 a 48). Saíram a capa, o índice e a lista de clientes antigos e as páginas de solda a frio, químicos, usinagem e fluidos (antigas 52 a 59).
+  - quadros do catálogo técnico: Rolamentos e mancais 3, Fixação e retenção 13, Ferramentaria 20, Grampos e fechos 31, Elementos de máquinas 41 (antes 6, 16, 23, 34 e 44);
+  - os 16 produtos que abrem a página da própria tabela (rolamentos, mancais, porcas KM, anéis de retenção, molas prato, arruelas, pinos, punções e parafusos olhal) apontam para a página nova, no link e nos textos que citam a página ("Página 16" virou "Página 13"). A nota "extraída do catálogo histórico de 60 páginas" virou "do catálogo técnico Carol Componentes, edição 01/2027". Produtos que citam catálogos de fornecedor (Vibra-Stop) não mudaram;
+  - legenda "PDF · 50 páginas · Tabelas técnicas por família".
+- **Domínio**: as mesmas trocas foram gravadas nas configurações e no catálogo publicados (pela rota do admin, com a cópia de segurança do servidor e arquivo de rollback), preservando os produtos que as gestoras já cadastraram.
+
 # V4 · rodapé sem sobreposição · 01/01/2027 · v4.6.3
 
 - No fim da página, o botão flutuante do WhatsApp cobria parte da linha de crédito no computador: o rodapé ganhou espaço embaixo. No celular, "Feito por" ficou alinhado com "RPM Integra" (a regra geral dos spans do rodapé dava margem a eles). Conferido medindo em 390, 1024 e 1440 px e no iPhone 13.
