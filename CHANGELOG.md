@@ -1,3 +1,11 @@
+# V4 · rodapé da RPM Integra, segurança e auditoria · 01/01/2027 · v4.6.1
+
+- **Rodapé**: "Feito por RPM Integra · ramon@rpmintegra.com.br · WhatsApp", discreto (12 px, cor suave). O Gmail pessoal saiu do site publicado.
+- **Segurança**:
+  - política de conteúdo (CSP) básica em todas as páginas (`frame-ancestors`, `base-uri`, `object-src` e `form-action`, sem mexer em scripts ou estilos);
+  - o destinatário das cotações por e-mail, recurso desligado enquanto não houver conta de envio, virou a variável `EMAIL_TO`, com padrão vendas@carolcomponentes.com.br, em vez de um endereço pessoal fixo no código.
+- **Auditoria no domínio (01/01/2027)**: larguras de 320 a 1920 px, busca, peça, seleção para cotação, comparação, contato até o WhatsApp comercial, catálogo técnico, 404, todas as abas do admin e entrada e saída, no computador e no iPhone. Segurança: 11 rotas do admin sem login dão 401, origem de fora dá 403, cabeçalhos completos, admin fora do Google e nenhum segredo no código publicado. Nenhum defeito funcional encontrado, além da correção da 4.5.1.
+
 # V4 · travas de cobrança do R2 e rolamento no admin · 01/01/2027 · v4.6.0
 
 - **Travas para a conta nunca ser cobrada** (`build/r2-quota.ts`). A Cloudflare não tem limite de gasto para o R2, então o site bloqueia sozinho a 80% de cada cota da faixa grátis: 8 GB guardados, 800 mil gravações e 8 milhões de leituras por mês. Com o bloqueio ligado, o admin recusa novos envios com uma mensagem clara para as gestoras; se o motivo for leituras, os arquivos fora do cache também param. As leituras passam pelo cache da Cloudflare (só a primeira visita de cada região lê o R2), e endereço inventado não chega ao R2. O estado fica em `cc_state` (`r2_uso`, `r2_bloqueio`, `r2:<chave>`), sem mudar o banco. Há também a rota `/api/manage/r2`, só com login.
