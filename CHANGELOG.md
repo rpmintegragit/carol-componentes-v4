@@ -1,3 +1,9 @@
+# V4 · travas de cobrança do R2 e rolamento no admin · 01/01/2027 · v4.6.0
+
+- **Travas para a conta nunca ser cobrada** (`build/r2-quota.ts`). A Cloudflare não tem limite de gasto para o R2, então o site bloqueia sozinho a 80% de cada cota da faixa grátis: 8 GB guardados, 800 mil gravações e 8 milhões de leituras por mês. Com o bloqueio ligado, o admin recusa novos envios com uma mensagem clara para as gestoras; se o motivo for leituras, os arquivos fora do cache também param. As leituras passam pelo cache da Cloudflare (só a primeira visita de cada região lê o R2), e endereço inventado não chega ao R2. O estado fica em `cc_state` (`r2_uso`, `r2_bloqueio`, `r2:<chave>`), sem mudar o banco. Há também a rota `/api/manage/r2`, só com login.
+- **Vigia do servidor** (`Github/scripts/carol_r2_vigia.py`, de hora em hora): lê o uso oficial da Cloudflare, avisa o Ramon por e-mail a partir de 50% e bloqueia em 80%. Também avisa quando o site bloqueia, se o vigia falhar e antes de o token vencer. Na Cloudflare, um alerta de gasto a partir de US$ 0,01 manda e-mail direto.
+- **Rolamento no admin** (`app/admin-bearing.tsx`): em destaque na entrada (painel azul ao lado do login, com a frase da Carol; no celular, faixa no topo) e no cartão de boas-vindas do Início. O Início mostra também o espaço usado pelas fotos e PDFs enviados, ou o aviso de envio pausado.
+
 # V4 · R2 ligado e correção da gravação do catálogo · 01/01/2027 · v4.5.1
 
 - **R2 ligado** (commit 75d7e99): o Ramon ativou o plano gratuito do R2 na conta da RPM Integra; bucket `carol-componentes-arquivos`. Fotos e PDFs enviados pelo admin ficam guardados e aparecem para todos os visitantes.
