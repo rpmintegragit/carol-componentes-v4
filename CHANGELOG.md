@@ -1,3 +1,7 @@
+# V4 · rodapé sem sobreposição · 01/01/2027 · v4.6.3
+
+- No fim da página, o botão flutuante do WhatsApp cobria parte da linha de crédito no computador: o rodapé ganhou espaço embaixo. No celular, "Feito por" ficou alinhado com "RPM Integra" (a regra geral dos spans do rodapé dava margem a eles). Conferido medindo em 390, 1024 e 1440 px e no iPhone 13.
+
 # V4 · catálogo técnico no celular · 01/01/2027 · v4.6.2
 
 - **Correção (visto pelo Ramon no iPhone)**: na seção "Detalhes que ajudam a decidir", os 3 primeiros quadros ficavam espremidos lado a lado no celular, com os títulos quebrados e encavalados. A regra da última fileira do desktop (`span 3`) tinha seletor mais forte que a do celular e, numa grade de 2 colunas, criava colunas extras. Agora o celular mostra 1 quadro por fileira e o tablet 2 (o último na largura toda), e o desktop segue com 3 + 2 (`app/v45.css`). Conferido medindo a posição de cada quadro em 320, 390, 768, 1024 e 1440 px e no WebKit do iPhone 13 e do iPhone SE.
