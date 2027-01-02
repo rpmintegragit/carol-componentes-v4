@@ -49,6 +49,7 @@ import {
   shortName,
   code,
   normalize,
+  hasMeasures,
   type Product,
 } from "@/lib/catalog";
 import { BrandPartners, ContactDetails } from "./showcase";
@@ -70,6 +71,7 @@ import {
 import { apiFetch, DEMO_MODE } from "@/lib/api-client";
 import { friendlyError, installPortugueseValidation } from "@/lib/friendly-error";
 import { CompanyLookup } from "./company-lookup";
+import { ProductMeasures } from "./product-measures";
 import { buildSelection } from "@/lib/selection";
 type Quote = { key: string; id: number; variant: string; qty: number };
 const currency = (v: number) =>
@@ -973,6 +975,17 @@ export default function Experience({
                     ? "Escolha a referência"
                     : "Referência única"}
                 </h2>
+                {hasMeasures(detail) || detail.measures?.drawing ? (
+                  <ProductMeasures
+                    product={detail}
+                    variant={variant}
+                    onSelect={(label) => {
+                      setVariant(label);
+                      setSelectedPhoto("");
+                      setToast("Medida selecionada.");
+                    }}
+                  />
+                ) : (
                 <div className="variant-table-wrap">
                   <table className="spec-table">
                     <thead>
@@ -1024,6 +1037,7 @@ export default function Experience({
                     </tbody>
                   </table>
                 </div>
+                )}
               </>
             )}
             {tab === "Materiais técnicos" && (
