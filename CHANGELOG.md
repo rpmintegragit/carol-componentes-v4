@@ -1,3 +1,14 @@
+# V4 · referências refeitas em 7 produtos Carol pelo catálogo 01/2027 · 02/01/2027 · v4.8.2
+
+- **Listas de referências refeitas** (autorizado pelo Ramon em 02/01/2027): na importação de 2026 as tabelas destes produtos viraram referências quebradas (linhas de cabeçalho como "Rolamento" e "D1 g6", e pedaços de outros produtos da mesma página). Agora cada um tem as referências certas do catálogo técnico Carol 01/2027, a tabela de medidas completa e o desenho da página em 300 dpi:
+  - mancais **UCPA 200** (página 7, 12 referências, UCPA 202 a UCPA 213), **UCT 200** (página 8, 12) e **UCFL 200** (página 9, 17): código completo (rolamento + mancal), eixo, dimensões e capacidade de carga dinâmica e estática. As famílias vizinhas das mesmas páginas (UCP 200, UCF 200 e UCFC 200), que a importação tinha misturado nesses produtos, ficaram de fora: não têm produto próprio no site;
+  - **olhal DIN 580 / DIN 582** (página 24, OLH 06 a OLH 36, com a carga em kg); saíram os pedaços dos quadros DIN 912, DIN 916, DIN 7991 e DIN 906 da mesma página;
+  - **pinos elásticos DIN 1481** (página 19, 14 diâmetros nominais de 1,5 a 16, com s, d1, tolerância, Rcis e os comprimentos disponíveis de cada um);
+  - **pinos extratores DIN 1530 tipo A** (página 22, 16 diâmetros, D2, K, R e os comprimentos C disponíveis marcados com ✓);
+  - **punções DIN 9861 tipo D** (página 23, 75 diâmetros de 1 a 16, com D2, K, R, tolerâncias e os comprimentos L de 70, 100 e 130); saíram as linhas do DIN 7379 da mesma página.
+  - as marcas ✓ do DIN 1481 e do DIN 1530 são desenho no PDF: foram lidas na imagem da página, célula por célula, e conferidas com a página. Onde a referência continuou com o mesmo nome, o id foi mantido.
+- A aba "Dados técnicos" desses 7 produtos e dos anéis DIN 471 e DIN 472 mostrava a tabela quebrada da importação antiga: saiu. A tabela certa está em "Medidas disponíveis". O catálogo ficou 59 KB menor (1,69 MB).
+
 # V4 · tabela de medidas nos anéis DIN 471 e DIN 472 e limite do catálogo · 02/01/2027 · v4.8.1
 
 - **Anéis de retenção preenchidos pelo catálogo técnico Carol 01/2027** (páginas 13 e 14, texto do PDF): DIN 471 para eixos (144 referências), DIN 472 para furos (143) e o produto novo das gestoras "Anéis Elásticos para Eixo DIN 471" (47), com os grupos "Anel de retenção para eixo/furo" e "Ranhura" (d1, e, d3, Tol. d3, a máx, b, d5 mín, d2, Tol. d2, m, t) e o desenho da página em 300 dpi. Os atributos antigos dessas medidas, gravados sem nome na importação de 2026, deram lugar às cotas com o nome certo (o "Dados técnicos" melhora junto).
