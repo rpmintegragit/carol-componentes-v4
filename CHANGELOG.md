@@ -1,3 +1,8 @@
+# V4 · tabela de medidas nos anéis DIN 471 e DIN 472 e limite do catálogo · 02/01/2027 · v4.8.1
+
+- **Anéis de retenção preenchidos pelo catálogo técnico Carol 01/2027** (páginas 13 e 14, texto do PDF): DIN 471 para eixos (144 referências), DIN 472 para furos (143) e o produto novo das gestoras "Anéis Elásticos para Eixo DIN 471" (47), com os grupos "Anel de retenção para eixo/furo" e "Ranhura" (d1, e, d3, Tol. d3, a máx, b, d5 mín, d2, Tol. d2, m, t) e o desenho da página em 300 dpi. Os atributos antigos dessas medidas, gravados sem nome na importação de 2026, deram lugar às cotas com o nome certo (o "Dados técnicos" melhora junto).
+- **Limite do catálogo de 1,8 MB para 1,95 MB** na gravação inteira e na parcial: com as tabelas de medidas, o catálogo chegou a 1,75 MB e sobrariam só 45 KB para cadastrar produtos. O D1 aceita até 2 MB por registro; quando passar de 1,85 MB, o caminho é dividir o catálogo em mais de um registro.
+
 # V4 · tabela de medidas com desenho técnico e 503 ao publicar as peças da abertura · 02/01/2027 · v4.8.0
 
 - **Tabela de medidas na aba "Medidas disponíveis" (pedido das gestoras em vídeo, 02/01/2027)**. Antes a aba só listava as referências, com peso e dimensões de envio "Sob consulta"; as cotas técnicas ficavam numa foto pequena da galeria. Agora a aba mostra o desenho técnico grande e nítido (com zoom: ajustado à tela e, num toque, em tamanho real) e, embaixo, uma linha por referência com as cotas do desenho (D, L, L1...). Clicar na linha seleciona a medida para a cotação. Cabeçalho e coluna da referência ficam fixos ao rolar; no celular a tabela rola de lado sem a página sair da tela (`app/product-measures.tsx`, `app/measures.css`).
